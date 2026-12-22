@@ -1,0 +1,4078 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>文鼎國三班級系統 v12.2</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --danger: #be123c;
+      --danger-soft: #fff1f2;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 88px;
+      line-height: 1.5;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .brand-title { font-size: 15.5px; font-weight: 700; }
+    .brand-sub { font-size: 11.5px; color: var(--muted); }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .save-btn {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid #99f6e4;
+      background: var(--accent-soft);
+      color: var(--accent);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .mode-btn {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--primary-soft);
+      color: var(--primary);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .mode-btn.teacher {
+      background: #fef3c7;
+      color: #b45309;
+      border-color: #fde68a;
+    }
+
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .tab-panel { display: none; animation: fadeIn 0.2s ease; }
+    .tab-panel.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #1e40af, #2563eb 60%, #0ea5e9);
+      color: #fff;
+      border: none;
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .hero h2 { font-size: 20px; margin-bottom: 4px; }
+    .hero p { font-size: 13px; opacity: 0.92; }
+
+    .countdown-box {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 12px;
+      padding: 8px 12px;
+      text-align: center;
+      min-width: 82px;
+    }
+
+    .countdown-num { font-size: 22px; font-weight: 800; line-height: 1.1; }
+    .countdown-label { font-size: 11px; opacity: 0.9; }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--bg);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .tag.blue { background: var(--primary-soft); color: var(--primary); }
+    .tag.green { background: var(--accent-soft); color: var(--accent); }
+    .tag.amber { background: var(--warn-soft); color: var(--warn); }
+    .tag.red { background: var(--danger-soft); color: var(--danger); }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .quick-btn {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #fff;
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .quick-btn span {
+      display: block;
+      font-size: 11px;
+      font-weight: 400;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .list-item {
+      display: flex;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      align-items: flex-start;
+    }
+    .list-item:last-child { border-bottom: none; padding-bottom: 2px; }
+
+    .date-badge {
+      min-width: 54px;
+      height: 54px;
+      border-radius: 12px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 12px;
+    }
+    .date-badge strong { font-size: 17px; line-height: 1.1; }
+    .item-body { flex: 1; }
+    .item-title { font-size: 14px; font-weight: 700; margin-bottom: 3px; }
+    .item-desc { font-size: 13px; color: var(--muted); white-space: pre-line; }
+
+    .item-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .rule-box {
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+    .rule-box:last-child { margin-bottom: 0; }
+    .rule-box.good { background: var(--accent-soft); border: 1px solid #ccfbf1; }
+    .rule-box.warn { background: var(--warn-soft); border: 1px solid #fef3c7; }
+    .rule-box.bad  { background: var(--danger-soft); border: 1px solid #ffe4e6; }
+    .rule-box strong { display: block; margin-bottom: 4px; font-size: 14px; }
+    .rule-box ul { padding-left: 18px; margin-top: 4px; }
+    .rule-box li { margin-bottom: 2px; }
+
+    .privacy-note {
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      margin-bottom: 12px;
+    }
+
+    .teacher-panel {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .teacher-panel.show { display: block; }
+
+    .teacher-save-bar {
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+    }
+
+    .form-group { margin-bottom: 10px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+
+    select, input[type="number"], input[type="text"], input[type="password"], input[type="date"], textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    textarea { min-height: 68px; resize: vertical; }
+
+    select:focus, input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .enrolled-check-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 6px 0 12px;
+    }
+
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .check-pill input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+    }
+
+    .check-pill.checked {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .score-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .subject-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      background: #f8fafc;
+    }
+
+    .subject-card.enrolled {
+      background: #f0f9ff;
+      border-color: #93c5fd;
+    }
+
+    .subject-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .subject-toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      margin-bottom: 0;
+    }
+
+    .subject-card.enrolled .subject-toggle-label { color: var(--primary); }
+    .subject-toggle-label input { width: 15px; height: 15px; accent-color: var(--primary); }
+    .prev-hint { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+    .rank-box {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .upload-proof-box {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .storage-quota-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .quota-bar-bg {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .quota-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0f766e, #2563eb);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .quota-bar-fill.high {
+      background: linear-gradient(90deg, #d97706, #be123c);
+    }
+
+    .proof-dropzone {
+      border: 1.5px dashed #93c5fd;
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .proof-preview-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .proof-thumb-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      background: #fff;
+      font-size: 11.5px;
+    }
+
+    .proof-thumb-card img {
+      width: 100%;
+      height: 105px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      background: #f1f5f9;
+      display: block;
+    }
+
+    .btn-primary, .btn-accent, .btn-sm, .btn-ghost, .btn-danger-sm, .btn-pdf {
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 15px;
+      margin-top: 10px;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-accent {
+      width: 100%;
+      padding: 10px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 14px;
+      margin-top: 6px;
+    }
+
+    .btn-pdf {
+      padding: 8px 12px;
+      background: #0f172a;
+      color: #fff;
+      font-size: 12.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-ghost {
+      width: 100%;
+      padding: 10px;
+      border-radius: 12px;
+      background: #f1f5f9;
+      color: var(--text);
+      font-size: 14px;
+      margin-top: 8px;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-sm.warn { background: #fef3c7; color: #92400e; }
+    .btn-sm.done { background: #e2e8f0; color: #64748b; cursor: default; }
+
+    .btn-danger-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+      background: #ffe4e6;
+      color: #be123c;
+    }
+
+    .result-box {
+      display: none;
+      margin-top: 14px;
+      border-radius: 14px;
+      padding: 14px;
+      border: 1px solid var(--border);
+    }
+    .result-box.show { display: block; }
+    .result-box.pass { background: var(--accent-soft); border-color: #99f6e4; }
+    .result-box.net-neg { background: var(--danger-soft); border-color: #fecdd3; }
+    .result-box.fail { background: #f8fafc; border-color: var(--border); }
+
+    .result-kpi {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 10px 0;
+      text-align: center;
+    }
+
+    .kpi-item {
+      background: #fff;
+      border-radius: 10px;
+      padding: 8px 4px;
+      border: 1px solid var(--border);
+    }
+    .kpi-val { font-size: 17px; font-weight: 800; color: var(--primary); }
+    .kpi-val.neg { color: var(--danger); }
+    .kpi-lbl { font-size: 11px; color: var(--muted); }
+
+    .duty-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+    .duty-card.cleared { background: #f8fafc; opacity: 0.85; }
+    .duty-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; flex-wrap: wrap; }
+    .duty-name { font-size: 15px; font-weight: 700; }
+
+    .duty-action-area {
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 8px;
+      display: none;
+    }
+    .duty-action-area.show { display: block; }
+    .duty-log { font-size: 12px; color: var(--muted); margin-top: 8px; padding-left: 14px; }
+
+    .policy-edit-item {
+      border: 1px solid #fde68a;
+      background: #fff;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .school-tier-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr auto;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .term-option-editor-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .student-record-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #f8fafc;
+    }
+    .student-record-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .history-table-wrap {
+      overflow-x: auto;
+      margin-top: 8px;
+    }
+    table.hist-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      background: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    table.hist-table th, table.hist-table td {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: center;
+      white-space: nowrap;
+    }
+    table.hist-table th {
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-weight: 700;
+    }
+    .delta-pos { color: #0f766e; font-weight: 700; }
+    .delta-neg { color: #be123c; font-weight: 700; }
+
+    .proof-badge-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1d4ed8;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      margin: 2px 4px 2px 0;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-backdrop.show { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 380px;
+      background: #fff;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.2);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-error {
+      color: var(--danger);
+      font-size: 12.5px;
+      margin-top: 6px;
+      display: none;
+    }
+
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+    }
+
+    .nav-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+    .nav-btn .ico { font-size: 20px; line-height: 1; }
+    .nav-btn.active { color: var(--primary); }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      margin-top: 10px;
+      color: var(--text);
+    }
+    .checkbox-row input { width: 16px; height: 16px; }
+
+    .pdf-toolbar {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+  </style>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="國三班" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-badge">文</div>
+      <div>
+        <div class="brand-title">文鼎國三班級系統</div>
+        <div class="brand-sub" id="saveStatusSub">補習班班導師管理系統 v12.2</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="save-btn" id="manualSaveBtn" onclick="saveAllDataToStorage(true)">💾 存檔</button>
+      <button type="button" class="mode-btn" id="modeToggleBtn" onclick="handleModeClick()">🔒 導師登入</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. 首頁 -->
+    <section id="tab-home" class="tab-panel active">
+      <div class="card hero">
+        <div class="hero-top">
+          <div>
+            <h2 id="heroTitle">國三班，一起穩穩進步！</h2>
+            <p id="heroSubtitle">行程、值日生銷次數、段考成績試算都在這裡。</p>
+          </div>
+          <div class="countdown-box">
+            <div class="countdown-num" id="countdownDays">--</div>
+            <div class="countdown-label">距下次段考</div>
+          </div>
+        </div>
+        <div class="quick-grid">
+          <button type="button" class="quick-btn" onclick="switchTab('duty')">
+            🧹 值日生銷次數
+            <span>下拉選擇工作即可銷次</span>
+          </button>
+          <button type="button" class="quick-btn" onclick="switchTab('game')">
+            <strong>🎮 遊戲中心</strong>
+            <span>單字挑戰・排行榜</span>
+          </button>
+          <button type="button" class="quick-btn" onclick="switchTab('grades')">
+            🧮 成績與獎學金
+            <span>填寫成績・上傳考卷證明</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="teacher-panel" id="teacherHomePanel">
+        <div class="teacher-save-bar">
+          <span>👩‍🏫 <strong>導師模式已開啟</strong>（變更自動存檔並同步 GitHub） <button type="button" class="btn-ghost" onclick="setupGitHubSync()">設定 GitHub 同步</button> <button type="button" class="btn-primary" onclick="syncNow()">立即同步</button>
+</span>
+          <button type="button" class="btn-sm" onclick="saveAllDataToStorage(true)">💾 立即存檔</button>
+        </div>
+        <div class="section-title" style="margin-bottom:8px;">
+          👩‍🏫 導師編輯：首頁標語與段考日期
+          <span class="tag amber">導師模式</span>
+        </div>
+        <div class="form-group">
+          <label for="editHeroTitle">首頁主標題</label>
+          <input type="text" id="editHeroTitle" />
+        </div>
+        <div class="form-group">
+          <label for="editHeroSub">首頁副標題</label>
+          <input type="text" id="editHeroSub" />
+        </div>
+        <div class="form-group">
+          <label for="editExamDate">下次段考日期</label>
+          <input type="date" id="editExamDate" />
+        </div>
+        <button type="button" class="btn-accent" onclick="saveHomeSettings()">💾 儲存首頁與倒數設定</button>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          本週班級重點
+          <span class="tag blue">置頂公告</span>
+        </div>
+        <img id="announcementImg" src="announcement.png" alt="最新消息" style="width:100%;border-radius:12px;margin-bottom:10px;" />
+        <script>if(new Date()>new Date("2027-01-03T00:00:00+08:00"))document.getElementById("announcementImg").style.display="none";</script>
+        <div id="homeTopAnnouncements"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          公開榮譽榜（去識別化）
+          <span class="tag green">隱私保護</span>
+        </div>
+        <p style="font-size:13px; color:var(--muted);">
+          本頁僅顯示統計資訊與經同意公開的暱稱；個人段考明細與獎學金試算不會公開給其他人看。
+        </p>
+        <div class="result-kpi" style="margin-top:12px;">
+          <div class="kpi-item">
+            <div class="kpi-val" id="homeSubmittedCount">0 位</div>
+            <div class="kpi-lbl">已登錄成績生</div>
+          </div>
+          <div class="kpi-item">
+            <div class="kpi-val" id="homeTotalNetReward">$0</div>
+            <div class="kpi-lbl">本段考獎金淨額</div>
+          </div>
+          <div class="kpi-item">
+            <div class="kpi-val" id="homePendingDuty">--</div>
+            <div class="kpi-lbl">待銷值日生</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 行程表 -->
+    <section id="tab-schedule" class="tab-panel">
+      <div class="teacher-panel" id="teacherSchedulePanel">
+        <div class="teacher-save-bar">
+          <span>👩‍🏫 <strong>導師模式：行程變更已自動存檔</strong></span>
+          <button type="button" class="btn-sm" onclick="saveAllDataToStorage(true)">💾 立即存檔</button>
+        </div>
+        <div class="section-title" style="margin-bottom:8px;">
+          👩‍🏫 導師編輯：新增／修改行程項目
+          <span class="tag amber" id="scheduleFormModeTag">新增模式</span>
+        </div>
+        <input type="hidden" id="editScheduleId" />
+        <div class="form-row-3">
+          <div class="form-group">
+            <label for="schedMonth">月份</label>
+            <input type="text" id="schedMonth" placeholder="例：12月" />
+          </div>
+          <div class="form-group">
+            <label for="schedDay">日期</label>
+            <input type="text" id="schedDay" placeholder="例：25" />
+          </div>
+          <div class="form-group">
+            <label for="schedType">類別</label>
+            <select id="schedType">
+              <option value="exam">考試/模擬考</option>
+              <option value="class">加課/補課</option>
+              <option value="event">班級活動</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="schedTitle">行程標題</label>
+          <input type="text" id="schedTitle" placeholder="例如：理化段考總複習" />
+        </div>
+        <div class="form-group">
+          <label for="schedDesc">行程內容說明</label>
+          <textarea id="schedDesc" placeholder="例如：18:30–21:00，請帶講義與計算機"></textarea>
+        </div>
+        <button type="button" class="btn-accent" id="saveScheduleBtn" onclick="saveScheduleItem()">＋ 新增行程項目</button>
+        <button type="button" class="btn-ghost" id="cancelEditScheduleBtn" style="display:none;" onclick="resetScheduleForm()">取消修改</button>
+      </div>
+
+      <div class="filter-row">
+        <button type="button" class="chip active" onclick="filterSchedule('all', this)">全部</button>
+        <button type="button" class="chip" onclick="filterSchedule('exam', this)">考試/模擬考</button>
+        <button type="button" class="chip" onclick="filterSchedule('class', this)">加課/補課</button>
+        <button type="button" class="chip" onclick="filterSchedule('event', this)">班級活動</button>
+      </div>
+      <div class="card" id="scheduleList"></div>
+    </section>
+
+    <!-- 3. 值日生紀錄 -->
+    <section id="tab-duty" class="tab-panel">
+      <div class="privacy-note">
+        🧹 <strong>值日生說明：</strong>完成值日生工作後，點選自己名字旁的「我要銷次」，從下拉式選單選擇工作（或選「自行填入」）即可扣減 1 次。右上角「🔒 導師登入」後可新增名單、改次數或刪除紀錄。
+      </div>
+
+      <div class="teacher-panel" id="teacherDutyPanel">
+        <div class="teacher-save-bar">
+          <span>👩‍🏫 <strong>導師模式：值日生名單已自動存檔</strong></span>
+          <button type="button" class="btn-sm" onclick="saveAllDataToStorage(true)">💾 立即存檔</button>
+        </div>
+        <div class="section-title" style="margin-bottom:8px;">
+          👩‍🏫 導師管理：新增值日生名單與次數
+          <span class="tag amber">導師模式</span>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group" style="margin-bottom:8px;">
+            <label for="newDutyName">學生姓名</label>
+            <input type="text" id="newDutyName" placeholder="例如：小明" />
+          </div>
+          <div class="form-group" style="margin-bottom:8px;">
+            <label for="newDutyCount">需執行次數</label>
+            <input type="number" id="newDutyCount" min="1" max="20" value="1" inputmode="numeric" />
+          </div>
+        </div>
+        <button type="button" class="btn-accent" onclick="addDutyStudent()">＋ 新增值日生 / 累加次數</button>
+        <div style="margin-top:12px;padding:10px;border:1px solid #fde68a;border-radius:10px;background:#fffbeb;">
+          <strong>📥 學生銷次待確認</strong>
+          <button type="button" class="btn-ghost" onclick="loadDutyInbox()">重新整理</button>
+          <button type="button" class="btn-primary" onclick="confirmDutyInbox()">全部確認扣次</button>
+          <div id="dutyInboxList" style="font-size:13px;margin-top:6px;">載入中…</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          目前值日生名單與銷次紀錄
+          <span class="tag blue" id="dutySummaryTag">載入中...</span>
+        </div>
+        <div id="dutyList"></div>
+      </div>
+    </section>
+
+    <!-- 4. 班規與獎學金 -->
+    <section id="tab-rules" class="tab-panel">
+      <div class="teacher-panel" id="teacherRulesPanel">
+        <div class="teacher-save-bar">
+          <span>👩‍🏫 <strong>導師模式：獎學金與班規變更已自動存檔</strong></span>
+          <button type="button" class="btn-sm" onclick="saveAllDataToStorage(true)">💾 立即存檔</button>
+        </div>
+        <div class="section-title" style="margin-bottom:8px;">
+          👩‍🏫 導師設定：獎學金金額與校排級距
+          <span class="tag amber">即時連動試算</span>
+        </div>
+
+        <div class="policy-edit-item">
+          <strong style="font-size:13px; display:block; margin-bottom:6px;">⭐ 單科高分／滿分金額</strong>
+          <div class="form-row-2">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="polHigh90Amt">單科 90 分以上（元）</label>
+              <input type="number" id="polHigh90Amt" min="0" step="10" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="polHigh100Amt">單科 100 分（元）</label>
+              <input type="number" id="polHigh100Amt" min="0" step="10" />
+            </div>
+          </div>
+        </div>
+
+        <div class="policy-edit-item">
+          <strong style="font-size:13px; display:block; margin-bottom:6px;">🚀 進步獎（須達 60 分以上）與退步扣錢</strong>
+          <div class="form-row-3">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="polProg15Amt">進步 ≥15 分（元）</label>
+              <input type="number" id="polProg15Amt" min="0" step="10" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="polProg25Amt">進步 ≥25 分（元）</label>
+              <input type="number" id="polProg25Amt" min="0" step="10" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="polProg35Amt">進步 ≥35 分（元）</label>
+              <input type="number" id="polProg35Amt" min="0" step="10" />
+            </div>
+          </div>
+          <p class="prev-hint" style="margin-top:6px;">
+            退步扣錢：比照進步獎制度遞減（退步 ≥15 分扣第 1 級金額、≥25 分扣第 2 級金額、≥35 分扣第 3 級金額）。
+          </p>
+        </div>
+
+        <div class="policy-edit-item">
+          <strong style="font-size:13px; display:block; margin-bottom:6px;">🏆 班排前三名獎金</strong>
+          <div class="form-row-3">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="polRank1Amt">班排第 1 名（元）</label>
+              <input type="number" id="polRank1Amt" min="0" step="10" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="polRank2Amt">班排第 2 名（元）</label>
+              <input type="number" id="polRank2Amt" min="0" step="10" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="polRank3Amt">班排第 3 名（元）</label>
+              <input type="number" id="polRank3Amt" min="0" step="10" />
+            </div>
+          </div>
+        </div>
+
+        <div class="policy-edit-item">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <strong style="font-size:13px;">🏫 校排級距與獎金設定</strong>
+            <button type="button" class="btn-sm warn" onclick="addSchoolTierRow()">＋ 新增級距</button>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr auto; gap:6px; font-size:11px; color:var(--muted); margin-bottom:4px;">
+            <span>名次起（含）</span>
+            <span>名次迄（含）</span>
+            <span>獎金（元）</span>
+            <span></span>
+          </div>
+          <div id="schoolTiersEditor"></div>
+        </div>
+
+        <button type="button" class="btn-accent" onclick="saveScholarshipPolicy()">💾 儲存獎學金制度與校排級距</button>
+
+        <div class="section-title" style="margin-top:16px; margin-bottom:8px;">
+          👩‍🏫 導師編輯：班規與獎懲罰則
+          <span class="tag amber">可新增／修改／刪除</span>
+        </div>
+        <div class="policy-edit-item">
+          <input type="hidden" id="editRuleId" />
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="ruleCategory">類別</label>
+              <select id="ruleCategory">
+                <option value="good">正向加分／獎勵</option>
+                <option value="warn">提醒與輕微違規</option>
+                <option value="bad">重大違規與罰則</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="ruleTitle">規則標題</label>
+              <input type="text" id="ruleTitle" placeholder="例：準時到班與作業繳交" />
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="ruleContent">規則／獎懲內容說明</label>
+            <textarea id="ruleContent" placeholder="輸入詳細班規、加扣點數或處置方式"></textarea>
+          </div>
+          <button type="button" class="btn-accent" id="saveRuleBtn" onclick="saveClassRule()">＋ 新增／儲存班規項目</button>
+          <button type="button" class="btn-ghost" id="cancelEditRuleBtn" style="display:none;" onclick="resetRuleForm()">取消修改</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          獎學金與扣款制度（僅計算有補習科目）
+          <span class="tag green">現行制度</span>
+        </div>
+        <div id="scholarshipDisplayBoxes"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          班規與獎懲罰則
+          <span class="tag amber">班級公約</span>
+        </div>
+        <div id="classRulesDisplay"></div>
+      </div>
+    </section>
+
+    <!-- 5. 成績登錄、考卷／成績單證明上傳、歷次進退步核對、導師總覽與 PDF 輸出 -->
+    <section id="tab-grades" class="tab-panel">
+      <div class="privacy-note">
+        🔒 <strong>全班成績下載 PDF 說明：</strong>「全班成績下載 PDF」採用<strong>一次段考獨立一頁</strong>排版（每頁完整呈現該次段考全班 40～50 筆學生成績與排名，不含獎學金），字級與行高經單頁容量最佳化，確保單次段考穩定落在同一頁、不跨頁斷裂。
+      </div>
+
+      <!-- 導師模式專屬：修改段考期別下拉選單選項 + 存檔/JSON備份 -->
+      <div class="teacher-panel" id="teacherTermAndSavePanel">
+        <div class="teacher-save-bar">
+          <span>👩‍🏫 <strong>導師幫學生輸入／修改成績後，系統會自動存檔</strong></span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn-sm" onclick="saveAllDataToStorage(true)">💾 立即存檔</button>
+            <button type="button" class="btn-sm warn" onclick="exportBackupJson()">⬇️ 匯出備份檔</button>
+            
+          </div>
+        </div>
+
+        <div class="section-title" style="margin-top:8px; margin-bottom:6px;">
+          👩‍🏫 導師自訂「段考期別」下拉式選單選項
+          <span class="tag amber">可新增／修改／刪除</span>
+        </div>
+        <div id="termOptionsEditor"></div>
+        <div style="display:flex; gap:8px; margin-top:6px;">
+          <input type="text" id="newTermOptionInput" placeholder="輸入新期別名稱，例如：115學年 第2學期 第一次段考" style="flex:1;" />
+          <button type="button" class="btn-sm warn" onclick="addTermOption()">＋ 新增期別</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          成績單填寫（學生自填／導師代填）與考卷證明上傳
+          <span class="tag blue">學生姓名・可改期別下拉選單</span>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="studentNameInput">學生姓名（必填）</label>
+            <input type="text" id="studentNameInput" list="studentDatalist" placeholder="例：小明" onchange="onStudentOrTermChange()" />
+            <datalist id="studentDatalist"></datalist>
+          </div>
+          <div class="form-group">
+            <label for="examTermSelect">段考期別（下拉選單・必填）</label>
+            <select id="examTermSelect" onchange="onStudentOrTermChange()"></select>
+          </div>
+        </div>
+
+        <label style="margin-bottom:4px;">✅ 請打勾有在補習班補習的科目：</label>
+        <div class="enrolled-check-grid" id="enrolledQuickChecks"></div>
+
+        <div class="score-grid" id="scoreInputs"></div>
+
+        <div class="rank-box">
+          <div style="font-size:13px; font-weight:700; margin-bottom:8px;">📊 段考排名（必填）</div>
+          <div class="form-row-2">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="classRank">班級排名</label>
+              <input type="number" id="classRank" min="1" max="60" inputmode="numeric" value="2" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="schoolRank">校排名</label>
+              <input type="number" id="schoolRank" min="1" max="1500" inputmode="numeric" value="25" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 成績單 / 考卷成績證明上傳區 + 高容量空間管理 -->
+        <div class="upload-proof-box">
+          <div class="section-title" style="margin-bottom:6px;">
+            📷 成績單／考卷成績證明上傳（出證明用）
+            <span class="tag green">高容量空間</span>
+          </div>
+
+          <div class="storage-quota-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-size:12px;">
+              <span><strong>證明儲存空間使用量：</strong><span id="quotaUsedText">0.00 MB</span> / <span id="quotaLimitText">200 MB</span></span>
+              <span id="quotaPctText" class="tag blue">0%</span>
+            </div>
+            <div class="quota-bar-bg">
+              <div class="quota-bar-fill" id="quotaBarFill"></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-top:8px; font-size:11.5px; color:var(--muted);">
+              <span>大檔照片自動高畫質最佳化（最長邊 1600px，保留考卷文字與紅字/分數清晰度）</span>
+              <div style="display:inline-flex; align-items:center; gap:4px;">
+                <label for="storageQuotaSelect" style="margin-bottom:0; font-size:11.5px;">空間上限：</label>
+                <select id="storageQuotaSelect" onchange="updateStorageQuotaLimit()" style="width:auto; padding:3px 8px; font-size:11.5px;">
+                  <option value="100">100 MB</option>
+                  <option value="200" selected>200 MB（高容量）</option>
+                  <option value="500">500 MB（超大空間）</option>
+                  <option value="1024">1024 MB（1 GB）</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="proof-dropzone">
+            <div class="form-row-2" style="text-align:left; margin-bottom:8px;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="proofTypeSelect" style="font-size:12px;">證明類別</label>
+                <select id="proofTypeSelect" style="padding:7px 10px; font-size:13px;">
+                  <option value="考卷成績證明">考卷成績證明</option>
+                  <option value="學校成績單證明">學校成績單證明</option>
+                  <option value="段考通知單／線上成績截圖">段考通知單／線上成績截圖</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="proofSubjectSelect" style="font-size:12px;">對應科目／全科</label>
+                <select id="proofSubjectSelect" style="padding:7px 10px; font-size:13px;">
+                  <option value="全科／綜合">全科／綜合</option>
+                  <option value="國文">國文</option>
+                  <option value="英文">英文</option>
+                  <option value="數學">數學</option>
+                  <option value="自然">自然</option>
+                  <option value="公民">公民</option>
+                  <option value="歷史">歷史</option>
+                  <option value="地理">地理</option>
+                </select>
+              </div>
+            </div>
+
+            <input
+              type="file"
+              id="proofFileInput"
+              accept="image/*"
+              multiple
+              onchange="handleProofFilesSelected(this.files)"
+              style="font-size:12.5px; padding:6px; background:#fff;"
+            />
+            <div style="font-size:11.5px; color:var(--muted); margin-top:6px;">
+              支援一次選取多張大型手機照片（JPG/PNG等），自動壓縮瘦身並保留原始檔名與容量紀錄。
+            </div>
+          </div>
+
+          <div class="proof-preview-list" id="draftProofList"></div>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="consentPublic" />
+          若達標，我同意在班級榮譽榜顯示我的暱稱
+        </label>
+
+        <button type="button" class="btn-primary" onclick="submitAndCalcGrade()">💾 儲存成績與證明・核對進退步並計算獎學金</button>
+
+        <div class="result-box" id="resultBox"></div>
+      </div>
+
+      <!-- 導師模式：查看全部、編輯成績、檢視考卷／成績單證明與 PDF 輸出 -->
+      <div class="card" id="teacherGradeOverviewCard" style="display:none;">
+        <div class="section-title">
+          👩‍🏫 導師成績總覽、證明檢視與 PDF 輸出
+          <span class="tag amber" id="gradeOverviewModeTag">登入導師可編輯全部</span>
+        </div>
+
+        <div class="pdf-toolbar">
+          <button type="button" class="btn-pdf" onclick="exportAllGradesPDF()">📄 全班成績下載 PDF（一次段考＝一頁・40~50人適用）</button>
+          <select id="pdfExamSelect" style="width:auto; min-width:195px; padding:7px 10px; font-size:12.5px;">
+            <option value="ALL_EXAMS">全班範圍：全部段考（每次段考各一頁）</option>
+          </select>
+          <select id="pdfStudentFilter" style="width:auto; min-width:155px; padding:7px 10px; font-size:12.5px;">
+            <option value="ALL">單生篩選：全部學生</option>
+          </select>
+          <button type="button" class="btn-sm warn" onclick="exportSelectedStudentPDF()">🧾 下載單生 PDF</button>
+        </div>
+
+        <div style="margin:10px 0;padding:10px;border:1px solid #fde68a;border-radius:10px;background:#fffbeb;">
+          <strong>📥 學生送出的成績（收件匣）</strong>
+          <button type="button" class="btn-ghost" onclick="loadGradeInbox()">重新整理</button>
+          <button type="button" class="btn-primary" onclick="importGradeInbox()">全部匯入彙整</button>
+          <div id="gradeInboxList" style="font-size:13px;margin-top:6px;">載入中…</div>
+        </div>
+        <div id="scholarshipSummary" style="margin:10px 0;padding:10px;border:1px solid #bbf7d0;border-radius:10px;background:#f0fdf4;"></div>
+        <div id="teacherGradeList"></div>
+      </div>
+    </section>
+
+    <section id="tab-students" class="tab-panel">
+      <div class="card">
+        <h2>👩‍🏫 學生名單（僅導師模式）</h2>
+        <input type="text" id="rosterSearch" placeholder="搜尋學生姓名" oninput="renderStudentRoster()" style="margin:10px 0;" />
+        <div id="studentRosterList"></div>
+      </div>
+      <div class="card">
+        <h3 id="rosterFormTitle">學生建檔</h3>
+        <label>姓名（必填）</label><input type="text" id="rosterName" />
+        <label>學校</label>
+        <select id="rosterSchool">
+          <option value="">請選擇學校</option>
+          <option value="黎明國中">黎明國中</option>
+          <option value="惠文國中">惠文國中</option>
+          <option value="萬和國中">萬和國中</option>
+          <option value="明道國中">明道國中</option>
+          <option value="大墩國中">大墩國中</option>
+          <option value="大業國中">大業國中</option>
+        </select>
+        <label>班級</label><input type="text" id="rosterClass" placeholder="例：208" />
+        <label style="display:block;margin-top:12px;">週一至週六課表</label>
+        <div style="overflow-x:auto;">
+        <table style="width:100%;min-width:640px;border-collapse:collapse;margin:6px 0 12px;text-align:center;">
+          <tr><th style="padding:6px;border:1px solid var(--border);"></th><th style="padding:6px;border:1px solid var(--border);">週一</th><th style="padding:6px;border:1px solid var(--border);">週二</th><th style="padding:6px;border:1px solid var(--border);">週三</th><th style="padding:6px;border:1px solid var(--border);">週四</th><th style="padding:6px;border:1px solid var(--border);">週五</th><th style="padding:6px;border:1px solid var(--border);">週六</th></tr>
+          <tr><th style="padding:6px;border:1px solid var(--border);white-space:nowrap;">時間</th><td style="padding:4px;border:1px solid var(--border);"><input type="text" id="rosterTimeMon" placeholder="18:30" style="width:100%;box-sizing:border-box;" /></td><td style="padding:4px;border:1px solid var(--border);"><input type="text" id="rosterTimeTue" placeholder="18:30" style="width:100%;box-sizing:border-box;" /></td><td style="padding:4px;border:1px solid var(--border);"><input type="text" id="rosterTimeWed" placeholder="18:30" style="width:100%;box-sizing:border-box;" /></td><td style="padding:4px;border:1px solid var(--border);"><input type="text" id="rosterTimeThu" placeholder="18:30" style="width:100%;box-sizing:border-box;" /></td><td style="padding:4px;border:1px solid var(--border);"><input type="text" id="rosterTimeFri" placeholder="18:30" style="width:100%;box-sizing:border-box;" /></td><td style="padding:4px;border:1px solid var(--border);"><input type="text" id="rosterTimeSat" placeholder="18:30" style="width:100%;box-sizing:border-box;" /></td></tr>
+          <tr><th style="padding:6px;border:1px solid var(--border);white-space:nowrap;">課程</th><td style="padding:4px;border:1px solid var(--border);"><input type="text" id="rosterCourseMon" placeholder="課程" style="width:100%;box-sizing:border-box;" /></td><td style="padding:4px;border:1px solid var(--border);"><input type="text" id="rosterCourseTue" placeholder="課程" style="width:100%;box-sizing:border-box;" /></td><td style="padding:4px;border:1px solid var(--border);"><input type="text" id="rosterCourseWed" placeholder="課程" style="width:100%;box-sizing:border-box;" /></td><td style="padding:4px;border:1px solid var(--border);"><input type="text" id="rosterCourseThu" placeholder="課程" style="width:100%;box-sizing:border-box;" /></td><td style="padding:4px;border:1px solid var(--border);"><input type="text" id="rosterCourseFri" placeholder="課程" style="width:100%;box-sizing:border-box;" /></td><td style="padding:4px;border:1px solid var(--border);"><input type="text" id="rosterCourseSat" placeholder="課程" style="width:100%;box-sizing:border-box;" /></td></tr>
+        </table>
+        </div>
+        <button type="button" class="btn-primary" onclick="saveStudentRoster()">儲存</button>
+        <button type="button" class="btn-ghost" onclick="resetStudentRosterForm()">取消編輯</button>
+      </div>
+    </section>
+
+    <section id="tab-game" class="tab-panel">
+      <div class="card">
+        <div class="section-title">🎮 遊戲中心</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+          <button type="button" class="btn-primary" style="padding:14px;" onclick="setGameMode('vocab')">🔤 英文單字</button>
+          <button type="button" class="btn-primary" style="padding:14px;background:#8b5cf6;" onclick="setGameMode('chem')">🧪 化學元素</button>
+        </div>
+        <div id="gameTitle" style="font-weight:800;font-size:18px;">🔤 英文單字大挑戰</div>
+        <div style="display:flex;justify-content:space-between;font-weight:700;margin:10px 0;flex-wrap:wrap;gap:8px;">
+          <span>⭐ 分數 <span id="gameScore">0</span></span>
+          <span>🔥 連對 <span id="gameStreak">0</span></span>
+          <span>❤️ <span id="gameLives">❤️❤️❤️</span></span>
+          <span>⏱️ <span id="gameTime">60</span>秒</span>
+        </div>
+        <div style="height:10px;background:#e5e7eb;border-radius:99px;overflow:hidden;"><div id="gameTimeBar" style="height:100%;width:100%;background:#22c55e;transition:width 1s linear;"></div></div>
+        <div id="heroBox" style="background:#eef2ff;border-radius:12px;padding:10px;margin:8px 0;font-size:13px;">
+          <div style="display:flex;justify-content:space-between;font-weight:700;">
+            <span>🧙 英雄 Lv.<span id="heroLevel">1</span></span>
+            <span>🪙 <span id="heroCoins">0</span> 金幣</span>
+            <span>⚔️ 攻擊 +<span id="heroAtk">0</span></span>
+          </div>
+          <div style="height:8px;background:#e5e7eb;border-radius:99px;overflow:hidden;margin:6px 0;"><div id="heroExpBar" style="height:100%;width:0%;background:#6366f1;"></div></div>
+          <div>經驗 <span id="heroExp">0</span>/<span id="heroExpMax">100</span>｜裝備：<span id="heroEquip">無</span></div>
+          <div id="shopBox" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;"></div>
+        </div>
+        <div id="monsterBox" style="text-align:center;margin:8px 0;">
+          <div id="monsterEmoji" style="font-size:64px;line-height:1.1;">👾</div>
+          <div style="font-weight:700;">Lv.<span id="monsterLevel">1</span> <span id="monsterName">小史萊姆</span></div>
+          <div style="height:14px;background:#e5e7eb;border-radius:99px;overflow:hidden;max-width:320px;margin:6px auto;">
+            <div id="monsterHpBar" style="height:100%;width:100%;background:#ef4444;transition:width .4s;"></div>
+          </div>
+          <div style="font-size:12px;color:var(--muted);">HP <span id="monsterHp">30</span>/<span id="monsterHpMax">30</span>｜打倒 <span id="monsterKills">0</span> 隻</div>
+        </div>
+        <div id="gameWord" style="font-size:38px;font-weight:800;text-align:center;padding:24px 0;">準備好了嗎？</div>
+        <div id="gameOptions" style="display:grid;gap:10px;"></div>
+        <div id="gameMsg" style="text-align:center;margin-top:12px;font-weight:700;min-height:24px;"></div>
+        <input type="text" id="gameName" placeholder="輸入你的名字（上排行榜用）" style="width:100%;margin-top:10px;padding:12px;border:1px solid #ddd;border-radius:10px;">
+        <button type="button" class="btn-primary" style="margin-top:10px;width:100%;padding:14px;font-size:17px;" onclick="startVocabGame()">🚀 開始挑戰（60秒）</button>
+        <div style="margin-top:18px;">
+          <strong>🏆 排行榜</strong>
+          <button type="button" class="btn-ghost" onclick="loadGameRank()">重新整理</button>
+          <div id="gameRankList" style="font-size:14px;margin-top:8px;">載入中…</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 導師密碼登入視窗 -->
+  <div class="modal-backdrop" id="loginModal">
+    <div class="modal-card">
+      <h3 style="font-size:17px; margin-bottom:4px;">🔐 導師模式登入</h3>
+      <p style="font-size:12.5px; color:var(--muted); margin-bottom:12px;">
+        請輸入導師密碼以解鎖編輯功能。
+      </p>
+      <input type="password" id="teacherPwdInput" placeholder="請輸入密碼" onkeydown="if(event.key==='Enter') verifyTeacherPwd()" />
+      <div class="modal-error" id="loginError">密碼錯誤，請再試一次。</div>
+      <button type="button" class="btn-primary" style="margin-top:12px;" onclick="verifyTeacherPwd()">確認登入</button>
+      <button type="button" class="btn-ghost" onclick="closeLoginModal()">取消</button>
+    </div>
+  </div>
+
+  <!-- 考卷／成績單證明檢視視窗 -->
+  <div class="modal-backdrop" id="proofModal">
+    <div class="modal-card" style="max-width:520px;">
+      <h3 style="font-size:16px; margin-bottom:4px;" id="proofModalTitle">考卷／成績單證明</h3>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:10px;" id="proofModalMeta"></p>
+      <img id="proofModalImg" src="" alt="證明預覽" style="width:100%; max-height:420px; object-fit:contain; border-radius:10px; border:1px solid var(--border); background:#f8fafc;" />
+      <button type="button" class="btn-ghost" style="margin-top:12px;" onclick="closeProofModal()">關閉預覽</button>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" data-tab="home" onclick="switchTab('home')">
+      <span class="ico">🏠</span>首頁
+    </button>
+    <button type="button" class="nav-btn" data-tab="schedule" onclick="switchTab('schedule')">
+      <span class="ico">📅</span>行程
+    </button>
+    <button type="button" class="nav-btn" data-tab="duty" onclick="switchTab('duty')">
+      <span class="ico">🧹</span>值日生
+    </button>
+    <button type="button" class="nav-btn" data-tab="rules" onclick="switchTab('rules')">
+      <span class="ico">📜</span>獎懲
+    </button>
+    <button type="button" class="nav-btn" id="studentsNavBtn" data-tab="students" onclick="switchTab('students')" style="display:none;">
+      <span class="ico">🧑‍🎓</span>名單
+    </button>
+    <button type="button" class="nav-btn" data-tab="grades" onclick="switchTab('grades')">
+      <span class="ico">🧮</span>成績
+    </button>
+    <button type="button" class="nav-btn" data-tab="game" onclick="switchTab('game')">
+      <span class="ico">🎮</span>遊戲
+    </button>
+    
+    
+  </nav>
+
+  <script>
+    const STORAGE_KEY = "wendeng_g7_class_hub_v12_2_state";
+    const LEGACY_KEYS = ["wendeng_g7_class_hub_v12_1_state", "wendeng_g7_class_hub_v8_state"];
+
+    // 1. 導師密碼登入（僅存雜湊值，勿寫明碼）
+    const TEACHER_PASSWORD_HASH = "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4";
+    let isTeacherMode = false;
+
+    function handleModeClick() {
+      if (isTeacherMode) {
+        isTeacherMode = false;
+        const btn = document.getElementById("modeToggleBtn");
+        btn.textContent = "🔒 導師登入";
+        btn.classList.remove("teacher");
+        syncTeacherPanels();
+        resetScheduleForm();
+        resetRuleForm();
+      } else {
+        document.getElementById("teacherPwdInput").value = "";
+        document.getElementById("loginError").style.display = "none";
+        document.getElementById("loginModal").classList.add("show");
+        setTimeout(() => document.getElementById("teacherPwdInput").focus(), 100);
+      }
+    }
+
+    function closeLoginModal() {
+      document.getElementById("loginModal").classList.remove("show");
+    }
+
+    async function verifyTeacherPwd() {
+      const input = document.getElementById("teacherPwdInput").value.trim();
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(input));
+      const hash = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+      if (hash === TEACHER_PASSWORD_HASH) {
+        isTeacherMode = true;
+        unlockSyncWithPassword(input); setTimeout(loadGradeInbox, 500);
+        closeLoginModal();
+        const btn = document.getElementById("modeToggleBtn");
+        btn.textContent = "👩‍🏫 導師模式（登出）";
+        btn.classList.add("teacher");
+        syncTeacherPanels();
+      } else {
+        document.getElementById("loginError").style.display = "block";
+      }
+    }
+
+    function syncTeacherPanels() {
+      ["teacherHomePanel", "teacherSchedulePanel", "teacherDutyPanel", "teacherRulesPanel", "teacherTermAndSavePanel"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle("show", isTeacherMode);
+      });
+      const overviewCard = document.getElementById("teacherGradeOverviewCard");
+      if (overviewCard) {
+        overviewCard.style.display = isTeacherMode ? "block" : "none";
+      }
+      document.getElementById("gradeOverviewModeTag").textContent = isTeacherMode
+        ? "導師模式：可查看全部、代填與編輯成績"
+        : "僅導師模式可見";
+      const studentsNav = document.getElementById("studentsNavBtn");
+      if (studentsNav) studentsNav.style.display = isTeacherMode ? "" : "none";
+      if (!isTeacherMode && document.getElementById("tab-students").classList.contains("active")) switchTab("home");
+      renderStudentRoster();
+      renderTermOptionsEditor();
+      renderScheduleList();
+      renderDutyList();
+      renderClassRules();
+      if (isTeacherMode) {
+        renderTeacherGradeOverview();
+        setTimeout(loadGradeInbox, 300); setTimeout(loadDutyInbox, 300); setTimeout(loadGameRank, 300); setTimeout(renderHero, 300);
+      }
+    }
+
+    // 預設資料
+    let homeConfig = {
+      title: "國三班，一起穩穩進步！",
+      subtitle: "行程、值日生銷次數、段考成績試算都在這裡。",
+      examDate: "2027-01-14"
+    };
+
+    let scheduleData = [
+      { id: 1, month: "12月", day: "19", type: "class", title: "數學・理化 段考前加課複習", desc: "18:30–20:30｜請帶講義與歷屆考題，遲到逾 10 分鐘登記一次。" },
+      { id: 2, month: "12月", day: "22", type: "exam", title: "英文單字小考補考截止", desc: "未滿 75 分者需於本週完成補考與訂正。" },
+      { id: 3, month: "12月", day: "27", type: "event", title: "12 月份慶生與點數兌換日", desc: "下課最後 15 分鐘進行。" },
+      { id: 4, month: "1月", day: "03", type: "exam", title: "補習班全範圍模擬考", desc: "國英數自社五科，檢視考前盲點。" },
+      { id: 5, month: "1月", day: "14", type: "exam", title: "學校第三次段考", desc: "考完記得回來登錄全科成績與排名！" }
+    ];
+
+    let dutyRecords = [
+      { id: 1, name: "小明", remaining: 2, logs: ["12/16 已銷 1 次：倒垃圾"] },
+      { id: 2, name: "小芸", remaining: 1, logs: [] },
+      { id: 3, name: "阿哲", remaining: 0, logs: ["12/15 已銷 1 次：3F掃地"] }
+    ];
+
+    let scholarshipPolicy = {
+      high90Amt: 100,
+      high100Amt: 300,
+      prog15Amt: 100,
+      prog25Amt: 200,
+      prog35Amt: 300,
+      rank1Amt: 300,
+      rank2Amt: 200,
+      rank3Amt: 100,
+      schoolTiers: [
+        { minRank: 1, maxRank: 1, amount: 3000 },
+        { minRank: 2, maxRank: 2, amount: 2000 },
+        { minRank: 3, maxRank: 3, amount: 1000 },
+        { minRank: 4, maxRank: 5, amount: 700 },
+        { minRank: 6, maxRank: 10, amount: 500 },
+        { minRank: 11, maxRank: 30, amount: 300 }
+      ]
+    };
+
+    let classRulesData = [
+      { id: 1, category: "good", title: "✅ 正向加分（可累積換獎品）", content: "準時到班且交齊作業 +1 點、小考進步達標 +2 點、主動協助同學或班級事務 +2 點。" },
+      { id: 2, category: "warn", title: "⚠️ 提醒與輕微違規", content: "無故遲到超過 10 分鐘／作業缺交：登記 1 次，並視情況安排值日生或留班補寫。" },
+      { id: 3, category: "bad", title: "🚫 重大違規", content: "上課滑手機／干擾課堂秩序：第一次口頭提醒並代為保管手機至下課；累犯通知家長。" }
+    ];
+
+    let examTermOptions = [
+      "115學年 第1學期 第1次段考",
+      "115學年 第1學期 第2次段考",
+      "115學年 第1學期 第3次段考",
+      "115學年 第2學期 第1次段考",
+      "115學年 第2學期 第2次段考",
+      "115學年 第2學期 第3次段考"
+    ];
+
+    let dinnerData = {price:80, balances:{}, orders:{}, history:[]};
+    let studentGradeStore = [
+      {
+        studentName: "小明",
+        consentPublic: true,
+        exams: [
+          {
+            id: "e1",
+            term: "115學年 第1學期 第2次段考",
+            enrolled: ["english", "math"],
+            scores: { chinese: 84, english: 78, math: 72, science: 80, civics: 82, history: 79, geography: 81 },
+            classRank: 7,
+            schoolRank: 52,
+            proofs: []
+          },
+          {
+            id: "e2",
+            term: "115學年 第1學期 第3次段考",
+            enrolled: ["english", "math"],
+            scores: { chinese: 90, english: 100, math: 90, science: 85, civics: 86, history: 81, geography: 84 },
+            classRank: 2,
+            schoolRank: 22,
+            proofs: []
+          }
+        ]
+      },
+      {
+        studentName: "小芸",
+        consentPublic: false,
+        exams: [
+          {
+            id: "e3",
+            term: "115學年 第1學期 第2次段考",
+            enrolled: ["english", "science"],
+            scores: { chinese: 88, english: 92, math: 85, science: 88, civics: 84, history: 82, geography: 86 },
+            classRank: 4,
+            schoolRank: 28,
+            proofs: []
+          },
+          {
+            id: "e4",
+            term: "115學年 第1學期 第3次段考",
+            enrolled: ["english", "science"],
+            scores: { chinese: 89, english: 74, math: 86, science: 92, civics: 85, history: 83, geography: 87 },
+            classRank: 5,
+            schoolRank: 35,
+            proofs: []
+          }
+        ]
+      }
+    ];
+
+    let storageQuotaMB = 200;
+    let studentRoster = [];
+    let editingRosterId = null;
+
+
+    // GitHub 雲端同步：讀取 data.json；導師裝置存有 token 時自動提交
+    const GH_REPO = "s2463715s-beep/grade9-class";
+    const GRADE_INBOX_URL = "https://script.google.com/macros/s/AKfycbz9wsI1tzvf2Hog3Cur1MTcrvAyocxbw3GWscWZOkWt9wSN0-3C7trb89tawHO6CZuRwA/exec";
+    let ghDataSha = null;
+    let localEdited = false;
+    async function loadFromGitHub() {
+      try {
+        const tk = localStorage.getItem("ghSyncToken");
+        let data;
+        if (tk) {
+          const res = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/data.json?t=${Date.now()}`, {headers:{Accept:"application/vnd.github+json", Authorization:"Bearer "+tk}, cache:"no-store"});
+          if (!res.ok) return;
+          const d = await res.json();
+          ghDataSha = d.sha;
+          data = JSON.parse(decodeURIComponent(escape(atob(d.content.replace(/\n/g, "")))));
+        } else {
+          const res = await fetch(`https://raw.githubusercontent.com/${GH_REPO}/main/data.json?t=${Date.now()}`, {cache:"no-store"});
+          if (!res.ok) return;
+          data = await res.json();
+        }
+        if (data && Object.keys(data).length && !localEdited) {
+          if (data.homeConfig) homeConfig = {...homeConfig, ...data.homeConfig};
+          if (Array.isArray(data.scheduleData)) scheduleData = data.scheduleData;
+          if (Array.isArray(data.dutyRecords)) dutyRecords = data.dutyRecords.map(d => ({...d, remaining: Number(d.remaining) || 0, logs: Array.isArray(d.logs) ? d.logs : []}));
+          if (data.scholarshipPolicy) scholarshipPolicy = {...scholarshipPolicy, ...data.scholarshipPolicy};
+          if (Array.isArray(data.classRulesData)) classRulesData = data.classRulesData;
+          if (Array.isArray(data.examTermOptions) && data.examTermOptions.length) examTermOptions = data.examTermOptions;
+          if (Array.isArray(data.studentGradeStore)) studentGradeStore = data.studentGradeStore;
+          if (Array.isArray(data.studentRoster) && data.studentRoster.length) studentRoster = data.studentRoster;
+          if (data.dinnerData) dinnerData = data.dinnerData;
+          renderHomeConfig(); renderScheduleList(); renderDutyList(); renderClassRules(); renderStudentRoster(); renderScholarshipPolicy();
+          const el=document.getElementById("saveStatusSub"); if(el) el.textContent="已從 GitHub 同步";
+        }
+      } catch(e) { console.warn("GitHub 同步讀取失敗", e); }
+    }
+    let ghSaveTimer = null;
+    function saveToGitHub(payload) {
+      const token = localStorage.getItem("ghSyncToken");
+      if (!token || !isTeacherMode) return;
+      clearTimeout(ghSaveTimer);
+      ghSaveTimer = setTimeout(async () => {
+        try {
+          if (!ghDataSha) {
+            const cur = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/data.json`, {headers:{Accept:"application/vnd.github+json"}});
+            if (cur.ok) ghDataSha = (await cur.json()).sha;
+          }
+          const body = {message:"班級資料同步", content:btoa(unescape(encodeURIComponent(JSON.stringify(payload))))};
+          if (ghDataSha) body.sha = ghDataSha;
+          const res = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/data.json`, {
+            method:"PUT",
+            headers:{Accept:"application/vnd.github+json", Authorization:"Bearer "+token, "Content-Type":"application/json"},
+            body: JSON.stringify(body)
+          });
+          if (res.status === 409 || res.status === 422) {
+            const cur = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/data.json`, {headers:{Accept:"application/vnd.github+json"}});
+            if (cur.ok) { ghDataSha = (await cur.json()).sha; saveToGitHub(payload); }
+          } else if (res.ok) { const d = await res.json(); ghDataSha = d.content.sha;
+            const el=document.getElementById("saveStatusSub"); if(el) el.textContent="已同步到 GitHub";
+          } else console.warn("GitHub 同步失敗", res.status);
+        } catch(e) { console.warn("GitHub 同步失敗", e); }
+      }, 300);
+    }
+    async function loadGradeInbox() {
+      const el = document.getElementById("gradeInboxList");
+      if (!el) return;
+      try {
+        const res = await fetch(GRADE_INBOX_URL + "?t=" + Date.now());
+        const rows = await res.json();
+        const imported = JSON.parse(localStorage.getItem("importedInbox")||"[]");
+        const real = rows.filter(r => r[1] && r[1] !== "系統測試" && r[2] !== "值日生銷次" && !String(r[2]).includes("遊戲排行榜") && !imported.includes(r[0]+"|"+r[1])); gradeInboxRows = real;
+        el.innerHTML = real.length ? real.slice().reverse().map(r =>
+          `<div style="padding:6px 0;border-bottom:1px solid #eee;">${new Date(r[0]).toLocaleString("zh-TW")}｜<b>${r[1]}</b>｜${r[2]}｜總分 ${r[4]}｜${r[5]}${r[7] ? `｜<a href="${r[7]}" target="_blank">📷 成績證明</a>` : ""}</div>`).join("")
+          : "目前沒有學生送出的成績";
+      } catch(e) { el.textContent = "讀取失敗，請按重新整理"; }
+    }
+    let gradeInboxRows = [];
+    async function importGradeInbox() {
+      if (!gradeInboxRows.length) await loadGradeInbox();
+      let count = 0;
+      for (const r of gradeInboxRows) {
+        try {
+          const name = r[1], term = r[2], scores = JSON.parse(r[3]);
+          const m = String(r[5]).match(/班排(\d+)\/校排(\d+)/);
+          let stu = studentGradeStore.find(x => x.studentName === name);
+          if (!stu) { stu = {studentName:name, consentPublic:false, exams:[]}; studentGradeStore.push(stu); }
+          const enr = (String(r[6]||"").split("|補習:")[1]||"").split(",").filter(Boolean);
+          const rec = {id:`ex-${Date.now()}-${count}`, term, enrolled: enr.length?enr:[], scores,
+            classRank: m?Number(m[1]):0, schoolRank: m?Number(m[2]):0, proofs:[]};
+          const idx = stu.exams.findIndex(e => e.term === term);
+          if (idx !== -1) stu.exams[idx] = rec; else stu.exams.push(rec);
+          count++;
+        } catch(e) {}
+      }
+      const imported = JSON.parse(localStorage.getItem("importedInbox")||"[]");
+      gradeInboxRows.forEach(r=>imported.push(r[0]+"|"+r[1]));
+      localStorage.setItem("importedInbox", JSON.stringify(imported));
+      gradeInboxRows = [];
+      document.getElementById("gradeInboxList").innerHTML = "目前沒有學生送出的成績";
+      renderTeacherGradeOverview();
+      saveAllDataToStorage(false);
+      alert(`已匯入 ${count} 筆學生成績到彙整總覽`);
+    }
+
+    let dutyInboxRows = [];
+    async function loadDutyInbox() {
+      const el = document.getElementById("dutyInboxList");
+      if (!el) return;
+      try {
+        const res = await fetch(GRADE_INBOX_URL + "?t=" + Date.now());
+        const rows = await res.json();
+        dutyInboxRows = rows.filter(r => r[2] === "值日生銷次");
+        el.innerHTML = dutyInboxRows.length ? dutyInboxRows.slice().reverse().map(r =>
+          `<div style="padding:5px 0;border-bottom:1px solid #eee;">${new Date(r[0]).toLocaleString("zh-TW")}｜<b>${r[1]}</b>｜${r[3]}</div>`).join("")
+          : "目前沒有學生銷次待確認";
+      } catch(e) { el.textContent = "讀取失敗，請按重新整理"; }
+    }
+    async function confirmDutyInbox() {
+      if (!dutyInboxRows.length) await loadDutyInbox();
+      let count = 0;
+      for (const r of dutyInboxRows) {
+        const d = dutyRecords.find(x => x.name === r[1]);
+        if (d && Number(d.remaining) > 0) {
+          d.remaining = Number(d.remaining) - 1;
+          d.logs = d.logs || [];
+          d.logs.unshift(`${new Date(r[0]).getMonth()+1}/${new Date(r[0]).getDate()} 已銷 1 次：${r[3]}`);
+          count++;
+        }
+      }
+      renderDutyList();
+      saveAllDataToStorage(false);
+      alert(`已確認 ${count} 筆銷次並同步`);
+    }
+    function syncNow() {
+      if (!localStorage.getItem("ghSyncToken")) { setupGitHubSync(); return; }
+      saveAllDataToStorage(false);
+      const el=document.getElementById("saveStatusSub"); if(el) el.textContent="同步中…";
+    }
+
+    // 同步鑰匙加密保管：用導師密碼加密 token 存 GitHub，其他裝置輸入導師密碼即可自動同步
+    async function deriveKey(password, salt) {
+      const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
+      return crypto.subtle.deriveKey({name:"PBKDF2", salt, iterations:100000, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["encrypt","decrypt"]);
+    }
+    const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+    const unb64 = str => Uint8Array.from(atob(str), c => c.charCodeAt(0));
+    async function encryptToken(token, password) {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const key = await deriveKey(password, salt);
+      const ct = await crypto.subtle.encrypt({name:"AES-GCM", iv}, key, new TextEncoder().encode(token));
+      return {salt:b64(salt), iv:b64(iv), data:b64(ct)};
+    }
+    async function decryptToken(cfg, password) {
+      const key = await deriveKey(password, unb64(cfg.salt));
+      const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv:unb64(cfg.iv)}, key, unb64(cfg.data));
+      return new TextDecoder().decode(pt);
+    }
+    async function unlockSyncWithPassword(password) {
+      try {
+        const res = await fetch(`https://raw.githubusercontent.com/${GH_REPO}/main/sync-config.json?t=${Date.now()}`, {cache:"no-store"});
+        if (!res.ok) return;
+        const cfg = await res.json();
+        const token = await decryptToken(cfg, password);
+        localStorage.setItem("ghSyncToken", token);
+        const el=document.getElementById("saveStatusSub"); if(el) el.textContent="同步已啟用";
+      } catch(e) { console.warn("同步解鎖失敗", e); }
+    }
+
+    async function setupGitHubSync() {
+      const t = prompt("貼上你的 GitHub token（會用導師密碼加密後保管，其他裝置只要輸入導師密碼就能同步）");
+      if (!t) return;
+      const token = t.trim();
+      localStorage.setItem("ghSyncToken", token);
+      const pwd = prompt("再輸入一次導師密碼，用來加密保管這把鑰匙");
+      if (pwd) {
+        try {
+          const cfg = await encryptToken(token, pwd);
+          let sha = null;
+          const cur = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/sync-config.json`, {headers:{Accept:"application/vnd.github+json"}});
+          if (cur.ok) sha = (await cur.json()).sha;
+          const body = {message:"更新同步鑰匙（加密）", content:btoa(JSON.stringify(cfg))};
+          if (sha) body.sha = sha;
+          const putRes = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/sync-config.json`, {method:"PUT", headers:{Accept:"application/vnd.github+json", Authorization:"Bearer "+token, "Content-Type":"application/json"}, body:JSON.stringify(body)});
+          if (!putRes.ok) alert("同步鑰匙存入失敗，代碼 " + putRes.status + "，請截圖給 Muse");
+        } catch(e) { alert("同步鑰匙存入失敗：" + e.message); }
+      }
+      alert("已設定完成，之後任何裝置只要登入導師模式就會自動同步，不用再貼 token");
+      saveAllDataToStorage(false);
+    }
+
+    // 存檔與讀檔
+    function saveAllDataToStorage(showToast = false) {
+      localEdited = true;
+      const payload = {
+        savedAt: new Date().toLocaleString("zh-TW"),
+        homeConfig,
+        scheduleData,
+        dutyRecords,
+        scholarshipPolicy,
+        classRulesData,
+        examTermOptions,
+        studentGradeStore,
+        studentRoster,
+        dinnerData,
+        storageQuotaMB
+      };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        saveToGitHub(payload);
+        document.getElementById("saveStatusSub").textContent = `已存檔（${payload.savedAt.slice(-8)}）`;
+        if (showToast) {
+          alert(localStorage.getItem("ghSyncToken") ? `已存檔並同步到 GitHub！\n存檔時間：${payload.savedAt}` : `已存檔（尚未設定 GitHub 同步，請點「設定 GitHub 同步」）\n存檔時間：${payload.savedAt}`);
+        }
+      } catch (err) {
+        alert("儲存空間不足或瀏覽器封鎖本機儲存，建議降低證明照片數量或匯出備份檔。");
+      }
+    }
+
+    function loadAllDataFromStorage() {
+      try {
+        let raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          for (const k of LEGACY_KEYS) {
+            const candidate = localStorage.getItem(k);
+            if (candidate) {
+              raw = candidate;
+              break;
+            }
+          }
+        }
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (data.homeConfig) homeConfig = { ...homeConfig, ...data.homeConfig };
+        if (Array.isArray(data.scheduleData)) scheduleData = data.scheduleData;
+        if (Array.isArray(data.dutyRecords)) dutyRecords = data.dutyRecords.map(d => ({...d, remaining: Number(d.remaining) || 0, logs: Array.isArray(d.logs) ? d.logs : []}));
+        if (data.scholarshipPolicy) scholarshipPolicy = { ...scholarshipPolicy, ...data.scholarshipPolicy };
+        if (Array.isArray(data.classRulesData)) classRulesData = data.classRulesData;
+        if (Array.isArray(data.examTermOptions) && data.examTermOptions.length > 0) {
+          examTermOptions = data.examTermOptions;
+        }
+        if (Array.isArray(data.studentGradeStore)) studentGradeStore = data.studentGradeStore;
+        if (Array.isArray(data.studentRoster) && data.studentRoster.length) studentRoster = data.studentRoster;
+        if (data.dinnerData) dinnerData = data.dinnerData;
+        if (data.storageQuotaMB) storageQuotaMB = Number(data.storageQuotaMB) || 200;
+        if (data.savedAt) {
+          document.getElementById("saveStatusSub").textContent = `已載入存檔（${data.savedAt.slice(-8)}）`;
+        }
+      } catch (err) {
+        console.warn("讀取存檔失敗，使用預設資料", err);
+      }
+    }
+
+    function exportBackupJson() {
+      saveAllDataToStorage(false);
+      const raw = localStorage.getItem(STORAGE_KEY) || "{}";
+      const blob = new Blob([raw], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `文鼎國三班資料備份_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // 測試用：一鍵填入 45 位學生的段考成績，驗證單頁容納 40~50 筆學生成績
+    function seedSample45Students() {
+      if (!confirm("要填入 45 位學生的段考成績範例（用於測試全班 40~50 人一頁 PDF）嗎？")) return;
+      const surnames = ["陳", "林", "黃", "張", "李", "王", "吳", "劉", "蔡", "楊", "許", "鄭", "謝", "洪", "郭", "邱", "曾", "廖", "賴", "徐", "周", "葉", "蘇", "莊", "呂"];
+      const givenNames = ["宇軒", "承恩", "宥廷", "子晴", "宜臻", "品妤", "柏宇", "冠宇", "心彤", "佳穎", "彥廷", "家豪", "詩涵", "雅婷", "冠霖", "思妤", "佑誠", "雨潔", "俊傑", "筱涵"];
+      const targetTerms = ["115學年 第1學期 第2次段考", "115學年 第1學期 第3次段考"];
+      const list = [];
+
+      for (let i = 1; i <= 45; i++) {
+        const sn = surnames[i % surnames.length];
+        const gn = givenNames[(i * 3) % givenNames.length];
+        const name = `${String(i).padStart(2, "0")}_${sn}${gn}`;
+        const exams = targetTerms.map((term, tIdx) => {
+          const base = 96 - Math.floor((i - 1) * 0.72) + (tIdx === 1 ? ((i % 3 === 0) ? 3 : -1) : 0);
+          const clamp = v => Math.max(55, Math.min(100, Math.round(v)));
+          return {
+            id: `sample-${i}-${tIdx}`,
+            term,
+            enrolled: ["english", "math"],
+            scores: {
+              chinese: clamp(base + ((i % 5) - 2)),
+              english: clamp(base - 2 + ((i % 4) - 1)),
+              math: clamp(base - 4 + ((i % 6) - 2)),
+              science: clamp(base - 1 + ((i % 3) - 1)),
+              civics: clamp(base + 1),
+              history: clamp(base),
+              geography: clamp(base - 1)
+            },
+            classRank: i,
+            schoolRank: i * 6 + ((i % 4) - 1),
+            proofs: []
+          };
+        });
+        list.push({
+          studentName: name,
+          consentPublic: i <= 10,
+          exams
+        });
+      }
+
+      studentGradeStore = list;
+      recalculateAllRecords();
+      renderTeacherGradeOverview();
+      saveAllDataToStorage(true);
+    }
+
+    // 2. 首頁設定與段考倒數
+    function renderHomeConfig() {
+      document.getElementById("heroTitle").textContent = homeConfig.title;
+      document.getElementById("heroSubtitle").textContent = homeConfig.subtitle;
+      document.getElementById("editHeroTitle").value = homeConfig.title;
+      document.getElementById("editHeroSub").value = homeConfig.subtitle;
+      document.getElementById("editExamDate").value = homeConfig.examDate;
+
+      const target = new Date(`${homeConfig.examDate}T08:00:00`);
+      const now = new Date();
+      const diff = Math.ceil((target - now) / (1000 * 60 * 60 * 24));
+      document.getElementById("countdownDays").textContent = Number.isNaN(diff)
+        ? "--"
+        : (diff > 0 ? `${diff}天` : (diff === 0 ? "今天" : "已結束"));
+    }
+
+    function saveHomeSettings() {
+      const t = document.getElementById("editHeroTitle").value.trim();
+      const s = document.getElementById("editHeroSub").value.trim();
+      const d = document.getElementById("editExamDate").value;
+      if (t) homeConfig.title = t;
+      if (s) homeConfig.subtitle = s;
+      if (d) homeConfig.examDate = d;
+      renderHomeConfig();
+      saveAllDataToStorage(true);
+    }
+
+    // 3. 分頁切換
+
+    // 學生名單（導師模式）
+    const ROSTER_DAYS = [["mon","週一"],["tue","週二"],["wed","週三"],["thu","週四"],["fri","週五"],["sat","週六"]];
+    function escHtml(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+    function renderStudentRoster(){
+      const box=document.getElementById("studentRosterList"); if(!box) return;
+      const q=(document.getElementById("rosterSearch").value||"").trim();
+      const list=studentRoster.filter(st=>!q||st.name.includes(q));
+      if(!list.length){box.innerHTML='<p style="color:var(--muted);font-size:13px;">尚無學生資料，請在下方建檔。</p>';return;}
+      box.innerHTML=list.map(st=>{
+        const cell=(k,field)=>{const d=(st.schedule&&st.schedule[k])||{};return escHtml(typeof d==="string"?(field==="course"?d:""):(d[field]||""));};
+        const head=ROSTER_DAYS.map(([,label])=>`<th style="padding:6px;border:1px solid var(--border);">${label}</th>`).join("");
+        const timeRow=ROSTER_DAYS.map(([k])=>`<td style="padding:6px;border:1px solid var(--border);">${cell(k,"time")}</td>`).join("");
+        const courseRow=ROSTER_DAYS.map(([k])=>`<td style="padding:6px;border:1px solid var(--border);">${cell(k,"course")}</td>`).join("");
+        return `<details style="border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;">
+          <summary style="cursor:pointer;list-style:none;"><strong>${st.id}. ${escHtml(st.name)}</strong> <span style="color:var(--muted);font-size:12.5px;">${escHtml(st.school)} ${escHtml(st.className||st.classSeat||"")}</span>
+          ${st.subjects?`<span style="font-size:13px;margin-left:8px;">${escHtml(st.subjects)}</span>`:""}</summary>
+          <div style="overflow-x:auto;"><table style="width:100%;min-width:640px;border-collapse:collapse;margin-top:8px;font-size:13px;text-align:center;">
+            <tr><th style="padding:6px;border:1px solid var(--border);"></th>${head}</tr>
+            <tr><th style="padding:6px;border:1px solid var(--border);white-space:nowrap;">時間</th>${timeRow}</tr>
+            <tr><th style="padding:6px;border:1px solid var(--border);white-space:nowrap;">課程</th>${courseRow}</tr>
+          </table></div>
+          <button type="button" class="btn-ghost" onclick="editStudentRoster(${st.id})">編輯</button>
+          <button type="button" class="btn-ghost" onclick="deleteStudentRoster(${st.id})">刪除</button>
+        </details>`;}).join("");
+    }
+    function saveStudentRoster(){
+      const name=document.getElementById("rosterName").value.trim();
+      if(!name){alert("請輸入姓名");return;}
+      const schedule={};
+      ROSTER_DAYS.forEach(([k])=>{
+        const cap=k[0].toUpperCase()+k.slice(1);
+        schedule[k]={time:document.getElementById("rosterTime"+cap).value.trim(),course:document.getElementById("rosterCourse"+cap).value.trim()};
+      });
+      const data={name,school:document.getElementById("rosterSchool").value.trim(),className:document.getElementById("rosterClass").value.trim(),schedule};
+      if(editingRosterId){const i=studentRoster.findIndex(st=>st.id===editingRosterId); if(i>=0) studentRoster[i]={id:editingRosterId,...data};}
+      else studentRoster.push({id:Date.now(),...data});
+      resetStudentRosterForm(); renderStudentRoster(); saveAllDataToStorage(false);
+    }
+    function editStudentRoster(id){
+      const st=studentRoster.find(x=>x.id===id); if(!st) return;
+      editingRosterId=id;
+      document.getElementById("rosterFormTitle").textContent="編輯學生："+st.name;
+      rosterName.value=st.name||""; rosterSchool.value=st.school||""; rosterClass.value=st.className||st.classSeat||"";
+      ROSTER_DAYS.forEach(([k])=>{
+        const cap=k[0].toUpperCase()+k.slice(1);
+        const d=(st.schedule&&st.schedule[k])||{};
+        document.getElementById("rosterTime"+cap).value=typeof d==="string"?"":(d.time||"");
+        document.getElementById("rosterCourse"+cap).value=typeof d==="string"?d:(d.course||"");
+      });
+      document.getElementById("rosterName").scrollIntoView({behavior:"smooth"});
+    }
+    function deleteStudentRoster(id){
+      const st=studentRoster.find(x=>x.id===id);
+      if(!confirm("確定刪除學生「"+(st?st.name:"")+"」嗎？")) return;
+      studentRoster=studentRoster.filter(x=>x.id!==id);
+      renderStudentRoster(); saveAllDataToStorage(false);
+    }
+    function resetStudentRosterForm(){
+      editingRosterId=null;
+      document.getElementById("rosterFormTitle").textContent="學生建檔";
+      ["rosterName","rosterSchool","rosterClass"].forEach(id=>document.getElementById(id).value="");
+      ROSTER_DAYS.forEach(([k])=>{const cap=k[0].toUpperCase()+k.slice(1);
+        document.getElementById("rosterTime"+cap).value="";document.getElementById("rosterCourse"+cap).value="";});
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.getElementById(`tab-${tabId}`).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === tabId);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // 4. 行程表
+    let currentFilterType = "all";
+    const typeLabels = {
+      exam: { text: "考試/模擬考", cls: "red" },
+      class: { text: "加課/補課", cls: "blue" },
+      event: { text: "班級活動", cls: "amber" }
+    };
+
+    function filterSchedule(type, btn) {
+      currentFilterType = type;
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      renderScheduleList();
+    }
+
+    function scheduleSortKey(item) {
+      const m = parseInt(String(item.month).replace(/[^0-9]/g, ""), 10) || 0;
+      const d = parseInt(String(item.day).replace(/[^0-9]/g, ""), 10) || 0;
+      return ((m + 5) % 12) * 100 + d;
+    }
+    function sortedSchedule() {
+      return [...scheduleData].sort((a, b) => scheduleSortKey(a) - scheduleSortKey(b));
+    }
+    function renderScheduleList() {
+      document.getElementById("homeTopAnnouncements").innerHTML = sortedSchedule().slice(0, 2).map(item => `
+        <div class="list-item">
+          <div class="date-badge"><span>${item.month}</span><strong>${item.day}</strong></div>
+          <div class="item-body">
+            <div class="item-title">${item.title}</div>
+            <div class="item-desc">${item.desc}</div>
+          </div>
+        </div>
+      `).join("");
+
+      const list = currentFilterType === "all"
+        ? sortedSchedule()
+        : sortedSchedule().filter(i => i.type === currentFilterType);
+
+      const container = document.getElementById("scheduleList");
+      if (list.length === 0) {
+        container.innerHTML = `<p style="font-size:13px; color:var(--muted);">目前此分類沒有行程項目。</p>`;
+        return;
+      }
+
+      container.innerHTML = list.map(item => {
+        const tInfo = typeLabels[item.type] || { text: "一般", cls: "blue" };
+        return `
+          <div class="list-item">
+            <div class="date-badge"><span>${item.month}</span><strong>${item.day}</strong></div>
+            <div class="item-body">
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:2px;">
+                <span class="item-title" style="margin-bottom:0;">${item.title}</span>
+                <span class="tag ${tInfo.cls}">${tInfo.text}</span>
+              </div>
+              <div class="item-desc">${item.desc}</div>
+              ${isTeacherMode ? `
+                <div class="item-actions">
+                  <button type="button" class="btn-sm warn" onclick="startEditSchedule(${item.id})">✏️ 修改項目/內容</button>
+                  <button type="button" class="btn-danger-sm" onclick="deleteSchedule(${item.id})">🗑️ 刪除</button>
+                </div>
+              ` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function startEditSchedule(id) {
+      const item = scheduleData.find(s => s.id === id);
+      if (!item) return;
+      document.getElementById("editScheduleId").value = item.id;
+      document.getElementById("schedMonth").value = item.month;
+      document.getElementById("schedDay").value = item.day;
+      document.getElementById("schedType").value = item.type;
+      document.getElementById("schedTitle").value = item.title;
+      document.getElementById("schedDesc").value = item.desc;
+      document.getElementById("scheduleFormModeTag").textContent = "修改中";
+      document.getElementById("saveScheduleBtn").textContent = "💾 儲存修改內容";
+      document.getElementById("cancelEditScheduleBtn").style.display = "block";
+      document.getElementById("teacherSchedulePanel").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function resetScheduleForm() {
+      document.getElementById("editScheduleId").value = "";
+      document.getElementById("schedMonth").value = "";
+      document.getElementById("schedDay").value = "";
+      document.getElementById("schedType").value = "exam";
+      document.getElementById("schedTitle").value = "";
+      document.getElementById("schedDesc").value = "";
+      document.getElementById("scheduleFormModeTag").textContent = "新增模式";
+      document.getElementById("saveScheduleBtn").textContent = "＋ 新增行程項目";
+      document.getElementById("cancelEditScheduleBtn").style.display = "none";
+    }
+
+    function saveScheduleItem() {
+      const editId = document.getElementById("editScheduleId").value;
+      const month = document.getElementById("schedMonth").value.trim() || "12月";
+      const day = document.getElementById("schedDay").value.trim() || "20";
+      const type = document.getElementById("schedType").value;
+      const title = document.getElementById("schedTitle").value.trim();
+      const desc = document.getElementById("schedDesc").value.trim();
+
+      if (!title) {
+        alert("請輸入行程標題！");
+        return;
+      }
+
+      if (editId) {
+        const idx = scheduleData.findIndex(s => String(s.id) === String(editId));
+        if (idx !== -1) {
+          scheduleData[idx] = { ...scheduleData[idx], month, day, type, title, desc };
+        }
+        resetScheduleForm();
+      } else {
+        scheduleData.push({ id: Date.now(), month, day, type, title, desc });
+        resetScheduleForm();
+      }
+      renderScheduleList();
+      saveAllDataToStorage(false);
+    }
+
+    function deleteSchedule(id) {
+      if (!confirm("確定要刪除這筆行程嗎？")) return;
+      scheduleData = scheduleData.filter(s => s.id !== id);
+      if (document.getElementById("editScheduleId").value === String(id)) {
+        resetScheduleForm();
+      }
+      renderScheduleList();
+      saveAllDataToStorage(false);
+    }
+
+    // 5. 值日生系統
+    const dutyOptions = ["倒垃圾", "倒回收", "倒廚餘", "3F掃地", "3F拖地", "樓梯", "廁所", "自行填入"];
+
+    function renderDutyList() {
+      const container = document.getElementById("dutyList");
+      if (container && container.querySelector(".duty-action-area.show")) return; // 銷次表單開著時不重繪，避免下拉跳掉
+      const pendingCount = dutyRecords.filter(d => Number(d.remaining) > 0).length;
+      document.getElementById("dutySummaryTag").textContent = `待銷 ${pendingCount} 人`;
+      document.getElementById("homePendingDuty").textContent = `${pendingCount} 人`;
+
+      container.innerHTML = dutyRecords.map(item => {
+        const done = Number(item.remaining) <= 0;
+        return `
+          <div class="duty-card ${done ? "cleared" : ""}">
+            <div class="duty-head">
+              <div>
+                <span class="duty-name">${item.name}</span>
+                <span class="tag ${done ? "green" : "red"}" style="margin-left:6px;">
+                  ${done ? "已全數銷完" : `剩餘 ${item.remaining} 次`}
+                </span>
+              </div>
+              <div style="display:flex; gap:6px; align-items:center;">
+                ${done
+                  ? `<button type="button" class="btn-sm done" disabled>已完成</button>`
+                  : `<button type="button" class="btn-sm" onclick="toggleDutyForm(${item.id})">我要銷次</button>`
+                }
+                ${isTeacherMode ? `
+                  <button type="button" class="btn-sm warn" onclick="adjustDutyCount(${item.id}, 1)">+1次</button>
+                  <button type="button" class="btn-danger-sm" onclick="deleteDutyStudent(${item.id})">刪除</button>
+                ` : ""}
+              </div>
+            </div>
+            ${!done ? `
+              <div class="duty-action-area" id="duty-form-${item.id}">
+                <label style="font-size:12px;">選擇值日生工作：</label>
+                <select id="duty-select-${item.id}" onchange="handleDutySelectChange(${item.id})" style="font-size:14px; padding:8px 10px;">
+                  <option value="">-- 請選擇工作項目 --</option>
+                  ${dutyOptions.map(opt => `<option value="${opt}">${opt}</option>`).join("")}
+                </select>
+                <input
+                  type="text"
+                  id="duty-custom-${item.id}"
+                  placeholder="請自行輸入完成的工作內容"
+                  style="display:none; margin-top:8px; font-size:14px; padding:8px 10px;"
+                />
+                <button type="button" class="btn-accent" onclick="submitDutyClear(${item.id})">確認完成並銷 1 次</button>
+              </div>
+            ` : ""}
+            ${(item.logs||[]).length > 0 ? `
+              <ul class="duty-log">
+                ${(item.logs||[]).map(l => `<li>${l}</li>`).join("")}
+              </ul>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function toggleDutyForm(id) {
+      const el = document.getElementById(`duty-form-${id}`);
+      if (el) el.classList.toggle("show");
+    }
+
+    function handleDutySelectChange(id) {
+      const sel = document.getElementById(`duty-select-${id}`);
+      const customInput = document.getElementById(`duty-custom-${id}`);
+      if (sel.value === "自行填入") {
+        customInput.style.display = "block";
+        customInput.focus();
+      } else {
+        customInput.style.display = "none";
+        customInput.value = "";
+      }
+    }
+
+    function submitDutyClear(id) {
+      const sel = document.getElementById(`duty-select-${id}`);
+      const customInput = document.getElementById(`duty-custom-${id}`);
+      let work = sel.value;
+
+      if (!work) {
+        alert("請先從下拉式選單選擇值日生工作！");
+        sel.focus();
+        return;
+      }
+      if (work === "自行填入") {
+        work = customInput.value.trim();
+        if (!work) {
+          alert("請自行輸入完成的工作內容！");
+          customInput.focus();
+          return;
+        }
+      }
+
+      const target = dutyRecords.find(d => String(d.id) === String(id));
+      if (!target || Number(target.remaining) <= 0) return;
+
+      const today = new Date();
+      const dateStr = `${today.getMonth() + 1}/${today.getDate()}`;
+      target.remaining = Number(target.remaining) - 1;
+      target.logs.unshift(`${dateStr} 已銷 1 次：${work}`);
+      try {
+        fetch(GRADE_INBOX_URL, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain"},
+          body: JSON.stringify({name:target.name, exam:"值日生銷次", subjects:work, total:target.remaining, rank:"", note:"學生自行銷次"})});
+      } catch(e) {}
+      renderDutyList();
+      saveAllDataToStorage(false);
+      if (!isTeacherMode) alert("已送出銷次，待導師確認後次數會正式扣減");
+    }
+
+    function addDutyStudent() {
+      const nameInput = document.getElementById("newDutyName");
+      const countInput = document.getElementById("newDutyCount");
+      const name = nameInput.value.trim();
+      const count = Number(countInput.value);
+
+      if (!name) {
+        alert("請輸入學生姓名");
+        nameInput.focus();
+        return;
+      }
+      if (Number.isNaN(count) || count < 1) {
+        alert("次數請輸入大於 0 的數字");
+        return;
+      }
+
+      const existing = dutyRecords.find(d => d.name === name);
+      if (existing) {
+        existing.remaining = (Number(existing.remaining) || 0) + count;
+      } else {
+        dutyRecords.unshift({ id: Date.now(), name, remaining: count, logs: [] });
+      }
+      nameInput.value = "";
+      countInput.value = "1";
+      renderDutyList();
+      saveAllDataToStorage(false);
+    }
+
+    function adjustDutyCount(id, delta) {
+      const target = dutyRecords.find(d => String(d.id) === String(id));
+      if (!target) return;
+      target.remaining = Math.max(0, (Number(target.remaining) || 0) + delta);
+      renderDutyList();
+      saveAllDataToStorage(false);
+    }
+
+    function deleteDutyStudent(id) {
+      if (!confirm("確定要刪除這筆值日生紀錄嗎？")) return;
+      dutyRecords = dutyRecords.filter(d => String(d.id) !== String(id));
+      renderDutyList();
+      saveAllDataToStorage(false);
+    }
+
+    // 6. 獎學金制度、校排級距與「班規及獎懲罰則」
+    function renderClassRules() {
+      const container = document.getElementById("classRulesDisplay");
+      if (!classRulesData.length) {
+        container.innerHTML = `<p style="font-size:13px; color:var(--muted);">目前尚未設定班規項目。</p>`;
+        return;
+      }
+      container.innerHTML = classRulesData.map(r => `
+        <div class="rule-box ${r.category}">
+          <strong>${r.title}</strong>
+          <div class="item-desc" style="color:var(--text);">${r.content}</div>
+          ${isTeacherMode ? `
+            <div class="item-actions">
+              <button type="button" class="btn-sm warn" onclick="startEditRule(${r.id})">✏️ 修改此條規則</button>
+              <button type="button" class="btn-danger-sm" onclick="deleteRule(${r.id})">🗑️ 刪除</button>
+            </div>
+          ` : ""}
+        </div>
+      `).join("");
+    }
+
+    function startEditRule(id) {
+      const r = classRulesData.find(x => x.id === id);
+      if (!r) return;
+      document.getElementById("editRuleId").value = r.id;
+      document.getElementById("ruleCategory").value = r.category;
+      document.getElementById("ruleTitle").value = r.title;
+      document.getElementById("ruleContent").value = r.content;
+      document.getElementById("saveRuleBtn").textContent = "💾 儲存修改的班規";
+      document.getElementById("cancelEditRuleBtn").style.display = "block";
+      document.getElementById("teacherRulesPanel").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function resetRuleForm() {
+      document.getElementById("editRuleId").value = "";
+      document.getElementById("ruleCategory").value = "good";
+      document.getElementById("ruleTitle").value = "";
+      document.getElementById("ruleContent").value = "";
+      document.getElementById("saveRuleBtn").textContent = "＋ 新增／儲存班規項目";
+      document.getElementById("cancelEditRuleBtn").style.display = "none";
+    }
+
+    function saveClassRule() {
+      const editId = document.getElementById("editRuleId").value;
+      const category = document.getElementById("ruleCategory").value;
+      const title = document.getElementById("ruleTitle").value.trim();
+      const content = document.getElementById("ruleContent").value.trim();
+      if (!title || !content) {
+        alert("請填寫規則標題與內容說明！");
+        return;
+      }
+      if (editId) {
+        const idx = classRulesData.findIndex(x => String(x.id) === String(editId));
+        if (idx !== -1) classRulesData[idx] = { ...classRulesData[idx], category, title, content };
+        resetRuleForm();
+      } else {
+        classRulesData.push({ id: Date.now(), category, title, content });
+        resetRuleForm();
+      }
+      renderClassRules();
+      saveAllDataToStorage(false);
+    }
+
+    function deleteRule(id) {
+      if (!confirm("確定要刪除這條班規嗎？")) return;
+      classRulesData = classRulesData.filter(x => x.id !== id);
+      if (document.getElementById("editRuleId").value === String(id)) resetRuleForm();
+      renderClassRules();
+      saveAllDataToStorage(false);
+    }
+
+    function renderScholarshipPolicy() {
+      document.getElementById("polHigh90Amt").value = scholarshipPolicy.high90Amt;
+      document.getElementById("polHigh100Amt").value = scholarshipPolicy.high100Amt;
+      document.getElementById("polProg15Amt").value = scholarshipPolicy.prog15Amt;
+      document.getElementById("polProg25Amt").value = scholarshipPolicy.prog25Amt;
+      document.getElementById("polProg35Amt").value = scholarshipPolicy.prog35Amt;
+      document.getElementById("polRank1Amt").value = scholarshipPolicy.rank1Amt;
+      document.getElementById("polRank2Amt").value = scholarshipPolicy.rank2Amt;
+      document.getElementById("polRank3Amt").value = scholarshipPolicy.rank3Amt;
+
+      renderSchoolTiersEditor();
+
+      const tiersHtml = scholarshipPolicy.schoolTiers.map(t =>
+        `<li>校排第 <strong>${t.minRank}～${t.maxRank}</strong> 名：<strong>$${t.amount}</strong></li>`
+      ).join("");
+
+      document.getElementById("scholarshipDisplayBoxes").innerHTML = `
+        <div class="rule-box good">
+          <strong>⭐ 單科高分／滿分獎（僅算有補習科目）</strong>
+          <ul>
+            <li>90 分以上（未滿 100 分）：<strong>$${scholarshipPolicy.high90Amt}</strong></li>
+            <li>100 分滿分：<strong>$${scholarshipPolicy.high100Amt}</strong></li>
+          </ul>
+        </div>
+        <div class="rule-box good">
+          <strong>🚀 進步獎（須達 60 分以上，僅算有補習科目）</strong>
+          <ul>
+            <li>進步 15 分以上：<strong>$${scholarshipPolicy.prog15Amt}</strong></li>
+            <li>進步 25 分以上：<strong>$${scholarshipPolicy.prog25Amt}</strong></li>
+            <li>進步 35 分以上：<strong>$${scholarshipPolicy.prog35Amt}</strong></li>
+          </ul>
+        </div>
+        <div class="rule-box bad">
+          <strong>📉 退步扣錢（比照進步獎制度遞減，僅算有補習科目）</strong>
+          <ul>
+            <li>退步 15 分以上：<strong>-$${scholarshipPolicy.prog15Amt}</strong></li>
+            <li>退步 25 分以上：<strong>-$${scholarshipPolicy.prog25Amt}</strong></li>
+            <li>退步 35 分以上：<strong>-$${scholarshipPolicy.prog35Amt}</strong></li>
+          </ul>
+        </div>
+        <div class="rule-box good">
+          <strong>🥇 龍虎榜（僅算有補習科目）</strong>
+          <ul>
+            <li>單科第 1 名（達 95 分以上）：<strong>$300</strong></li>
+            <li>單科第 2 名（達 95 分以上）：<strong>$200</strong></li>
+            <li>單科第 3 名（達 90 分以上）：<strong>$100</strong></li>
+          </ul>
+        </div>
+        <div class="rule-box good">
+          <strong>🏆 班排前三名獎金</strong>
+          <ul>
+            <li>班排第 1 名：<strong>$${scholarshipPolicy.rank1Amt}</strong></li>
+            <li>班排第 2 名：<strong>$${scholarshipPolicy.rank2Amt}</strong></li>
+            <li>班排第 3 名：<strong>$${scholarshipPolicy.rank3Amt}</strong></li>
+          </ul>
+        </div>
+        <div class="rule-box warn">
+          <strong>🏫 校排級距獎金</strong>
+          <ul>${tiersHtml || "<li>目前未設定校排級距</li>"}</ul>
+        </div>
+      `;
+    }
+
+    function renderSchoolTiersEditor() {
+      const container = document.getElementById("schoolTiersEditor");
+      container.innerHTML = scholarshipPolicy.schoolTiers.map((tier, idx) => `
+        <div class="school-tier-row">
+          <input type="number" min="1" value="${tier.minRank}" id="tier-min-${idx}" placeholder="起" />
+          <input type="number" min="1" value="${tier.maxRank}" id="tier-max-${idx}" placeholder="迄" />
+          <input type="number" min="0" step="10" value="${tier.amount}" id="tier-amt-${idx}" placeholder="金額" />
+          <button type="button" class="btn-danger-sm" onclick="removeSchoolTierRow(${idx})">刪</button>
+        </div>
+      `).join("");
+    }
+
+    function addSchoolTierRow() {
+      syncTiersFromDom();
+      const last = scholarshipPolicy.schoolTiers[scholarshipPolicy.schoolTiers.length - 1];
+      const nextMin = last ? Number(last.maxRank) + 1 : 1;
+      scholarshipPolicy.schoolTiers.push({ minRank: nextMin, maxRank: nextMin + 19, amount: 100 });
+      renderSchoolTiersEditor();
+    }
+
+    function removeSchoolTierRow(idx) {
+      syncTiersFromDom();
+      scholarshipPolicy.schoolTiers.splice(idx, 1);
+      renderSchoolTiersEditor();
+    }
+
+    function syncTiersFromDom() {
+      const rows = document.querySelectorAll("#schoolTiersEditor .school-tier-row");
+      const updated = [];
+      rows.forEach((_, idx) => {
+        const minRank = Number(document.getElementById(`tier-min-${idx}`).value);
+        const maxRank = Number(document.getElementById(`tier-max-${idx}`).value);
+        const amount = Number(document.getElementById(`tier-amt-${idx}`).value) || 0;
+        if (minRank >= 1 && maxRank >= minRank) {
+          updated.push({ minRank, maxRank, amount });
+        }
+      });
+      scholarshipPolicy.schoolTiers = updated;
+    }
+
+    function saveScholarshipPolicy() {
+      scholarshipPolicy.high90Amt = Number(document.getElementById("polHigh90Amt").value) || 0;
+      scholarshipPolicy.high100Amt = Number(document.getElementById("polHigh100Amt").value) || 0;
+      scholarshipPolicy.prog15Amt = Number(document.getElementById("polProg15Amt").value) || 0;
+      scholarshipPolicy.prog25Amt = Number(document.getElementById("polProg25Amt").value) || 0;
+      scholarshipPolicy.prog35Amt = Number(document.getElementById("polProg35Amt").value) || 0;
+      scholarshipPolicy.rank1Amt = Number(document.getElementById("polRank1Amt").value) || 0;
+      scholarshipPolicy.rank2Amt = Number(document.getElementById("polRank2Amt").value) || 0;
+      scholarshipPolicy.rank3Amt = Number(document.getElementById("polRank3Amt").value) || 0;
+      syncTiersFromDom();
+
+      renderScholarshipPolicy();
+      recalculateAllRecords();
+      document.getElementById("resultBox").className = "result-box";
+      saveAllDataToStorage(true);
+    }
+
+    // 7. 段考期別下拉選單可修改、學生姓名、存檔與成績計算
+    const subjectNames = {
+      chinese: "國文",
+      english: "英文",
+      math: "數學",
+      science: "自然",
+      civics: "公民",
+      history: "歷史",
+      geography: "地理"
+    };
+    const subjectKeys = Object.keys(subjectNames);
+
+    let draftProofs = [];
+    let enrolledSet = new Set(["english", "math"]);
+
+    function renderTermSelect(preferredValue = null) {
+      const sel = document.getElementById("examTermSelect");
+      const currentVal = preferredValue || sel.value;
+      sel.innerHTML = examTermOptions.map(opt => `<option value="${opt}">${opt}</option>`).join("");
+      if (examTermOptions.includes(currentVal)) {
+        sel.value = currentVal;
+      } else if (examTermOptions.length > 0) {
+        sel.value = examTermOptions[Math.min(2, examTermOptions.length - 1)];
+      }
+    }
+
+    function renderTermOptionsEditor() {
+      const container = document.getElementById("termOptionsEditor");
+      if (!container) return;
+      container.innerHTML = examTermOptions.map((opt, idx) => `
+        <div class="term-option-editor-row">
+          <input type="text" id="term-opt-input-${idx}" value="${opt}" style="flex:1; padding:7px 10px; font-size:13px;" />
+          <button type="button" class="btn-sm warn" onclick="updateSingleTermOption(${idx})">改名</button>
+          <button type="button" class="btn-danger-sm" onclick="removeTermOption(${idx})">刪</button>
+        </div>
+      `).join("");
+    }
+
+    function addTermOption() {
+      const input = document.getElementById("newTermOptionInput");
+      const val = input.value.trim();
+      if (!val) {
+        alert("請先輸入新的段考期別名稱！");
+        input.focus();
+        return;
+      }
+      if (examTermOptions.includes(val)) {
+        alert("這個期別選項已經存在了！");
+        return;
+      }
+      examTermOptions.push(val);
+      input.value = "";
+      renderTermSelect(val);
+      const studentsNav = document.getElementById("studentsNavBtn");
+      if (studentsNav) studentsNav.style.display = isTeacherMode ? "" : "none";
+      if (!isTeacherMode && document.getElementById("tab-students").classList.contains("active")) switchTab("home");
+      renderStudentRoster();
+      renderTermOptionsEditor();
+      saveAllDataToStorage(false);
+    }
+
+    function updateSingleTermOption(idx) {
+      const input = document.getElementById(`term-opt-input-${idx}`);
+      const nextVal = input.value.trim();
+      if (!nextVal) {
+        alert("期別名稱不能空白！");
+        return;
+      }
+      const oldVal = examTermOptions[idx];
+      if (oldVal === nextVal) return;
+
+      examTermOptions[idx] = nextVal;
+      studentGradeStore.forEach(st => {
+        st.exams.forEach(ex => {
+          if (ex.term === oldVal) ex.term = nextVal;
+        });
+      });
+
+      renderTermSelect(nextVal);
+      const studentsNav = document.getElementById("studentsNavBtn");
+      if (studentsNav) studentsNav.style.display = isTeacherMode ? "" : "none";
+      if (!isTeacherMode && document.getElementById("tab-students").classList.contains("active")) switchTab("home");
+      renderStudentRoster();
+      renderTermOptionsEditor();
+      renderTeacherGradeOverview();
+      saveAllDataToStorage(false);
+      alert(`已將期別「${oldVal}」修改為「${nextVal}」！`);
+    }
+
+    function removeTermOption(idx) {
+      if (examTermOptions.length <= 1) {
+        alert("至少要保留一個段考期別選項！");
+        return;
+      }
+      const target = examTermOptions[idx];
+      if (!confirm(`確定要移除下拉選單中的「${target}」嗎？`)) return;
+      examTermOptions.splice(idx, 1);
+      renderTermSelect();
+      const studentsNav = document.getElementById("studentsNavBtn");
+      if (studentsNav) studentsNav.style.display = isTeacherMode ? "" : "none";
+      if (!isTeacherMode && document.getElementById("tab-students").classList.contains("active")) switchTab("home");
+      renderStudentRoster();
+      renderTermOptionsEditor();
+      saveAllDataToStorage(false);
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes || bytes <= 0) return "0 KB";
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function getTotalStoredBytes() {
+      let total = draftProofs.reduce((sum, p) => sum + (p.sizeBytes || 0), 0);
+      studentGradeStore.forEach(st => {
+        st.exams.forEach(ex => {
+          if (Array.isArray(ex.proofs)) {
+            total += ex.proofs.reduce((s, p) => s + (p.sizeBytes || 0), 0);
+          }
+        });
+      });
+      return total;
+    }
+
+    function renderStorageQuotaIndicator() {
+      const selLimit = document.getElementById("storageQuotaSelect");
+      if (selLimit) selLimit.value = String(storageQuotaMB);
+
+      const usedBytes = getTotalStoredBytes();
+      const limitBytes = storageQuotaMB * 1024 * 1024;
+      const pct = Math.min(100, (usedBytes / limitBytes) * 100);
+      const usedMB = (usedBytes / (1024 * 1024)).toFixed(2);
+
+      document.getElementById("quotaUsedText").textContent = `${usedMB} MB`;
+      document.getElementById("quotaLimitText").textContent = `${storageQuotaMB} MB`;
+      document.getElementById("quotaPctText").textContent = `${pct.toFixed(1)}%`;
+
+      const bar = document.getElementById("quotaBarFill");
+      bar.style.width = `${pct}%`;
+      bar.classList.toggle("high", pct >= 80);
+    }
+
+    function updateStorageQuotaLimit() {
+      storageQuotaMB = Number(document.getElementById("storageQuotaSelect").value) || 200;
+      renderStorageQuotaIndicator();
+      saveAllDataToStorage(false);
+    }
+
+    function optimizeLargePhotoFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 1600;
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width >= height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+
+            const quality = file.size > 3 * 1024 * 1024 ? 0.78 : 0.85;
+            const dataUrl = canvas.toDataURL("image/jpeg", quality);
+            const approxBytes = Math.round((dataUrl.length * 3) / 4);
+            resolve({
+              dataUrl,
+              sizeBytes: approxBytes,
+              originalSizeBytes: file.size,
+              width,
+              height
+            });
+          };
+          img.onerror = () => reject(new Error("無法讀取圖片內容"));
+          img.src = ev.target.result;
+        };
+        reader.onerror = () => reject(new Error("檔案讀取失敗"));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleProofFilesSelected(fileList) {
+      if (!fileList || fileList.length === 0) return;
+      const proofType = document.getElementById("proofTypeSelect").value;
+      const subjectLabel = document.getElementById("proofSubjectSelect").value;
+      const limitBytes = storageQuotaMB * 1024 * 1024;
+
+      for (const file of Array.from(fileList)) {
+        if (!file.type.startsWith("image/")) {
+          alert(`「${file.name}」不是圖片格式，請選擇成績單或考卷照片。`);
+          continue;
+        }
+        try {
+          const opt = await optimizeLargePhotoFile(file);
+          const currentUsed = getTotalStoredBytes();
+          if (currentUsed + opt.sizeBytes > limitBytes) {
+            alert(`儲存空間已達上限（${storageQuotaMB} MB），請先調高空間上限或刪除舊證明。`);
+            break;
+          }
+          draftProofs.push({
+            id: `prf-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            name: file.name,
+            proofType,
+            subjectLabel,
+            sizeBytes: opt.sizeBytes,
+            originalSizeBytes: opt.originalSizeBytes,
+            dimensions: `${opt.width}x${opt.height}`,
+            dataUrl: opt.dataUrl,
+            uploadedAt: new Date().toLocaleString("zh-TW")
+          });
+        } catch (err) {
+          alert(`處理「${file.name}」時發生錯誤：${err.message}`);
+        }
+      }
+
+      document.getElementById("proofFileInput").value = "";
+      renderDraftProofs();
+      renderStorageQuotaIndicator();
+    }
+
+    function renderDraftProofs() {
+      const container = document.getElementById("draftProofList");
+      if (!draftProofs.length) {
+        container.innerHTML = "";
+        return;
+      }
+      container.innerHTML = draftProofs.map((p, idx) => `
+        <div class="proof-thumb-card">
+          <img src="${p.dataUrl}" alt="${p.name}" onclick="openProofModal('${encodeURIComponent(p.name)}', '${encodeURIComponent(p.proofType + '・' + p.subjectLabel + '・' + formatBytes(p.sizeBytes))}', '${encodeURIComponent(p.dataUrl)}')" style="cursor:pointer;" />
+          <div style="font-weight:700; word-break:break-all;">${p.proofType}（${p.subjectLabel}）</div>
+          <div style="color:var(--muted); word-break:break-all;">${p.name}</div>
+          <div style="color:var(--accent); margin-top:2px;">
+            留存 ${formatBytes(p.sizeBytes)}（原檔 ${formatBytes(p.originalSizeBytes)}）
+          </div>
+          <button type="button" class="btn-danger-sm" style="margin-top:6px; width:100%;" onclick="removeDraftProof(${idx})">移除證明</button>
+        </div>
+      `).join("");
+    }
+
+    function removeDraftProof(idx) {
+      draftProofs.splice(idx, 1);
+      renderDraftProofs();
+      renderStorageQuotaIndicator();
+    }
+
+    function openProofModal(encTitle, encMeta, encUrl) {
+      document.getElementById("proofModalTitle").textContent = decodeURIComponent(encTitle);
+      document.getElementById("proofModalMeta").textContent = decodeURIComponent(encMeta);
+      document.getElementById("proofModalImg").src = decodeURIComponent(encUrl);
+      document.getElementById("proofModal").classList.add("show");
+    }
+
+    function closeProofModal() {
+      document.getElementById("proofModal").classList.remove("show");
+    }
+
+    function getStepTierAmount(absDelta, p) {
+      if (absDelta >= 35) return p.prog35Amt;
+      if (absDelta >= 25) return p.prog25Amt;
+      if (absDelta >= 15) return p.prog15Amt;
+      return 0;
+    }
+
+    function evaluateExamSettlement(exam, prevExam, policy = scholarshipPolicy, studentName) {
+      const enrolled = subjectKeys.filter(k => exam.enrolled.includes(k));
+      let totalReward = 0;
+      let totalDeduction = 0;
+      const details = [];
+      const subjectDeltas = {};
+
+      subjectKeys.forEach(k => {
+        const curr = Number(exam.scores[k]);
+        const prev = prevExam ? Number(prevExam.scores[k]) : null;
+        subjectDeltas[k] = prev !== null ? curr - prev : null;
+      });
+
+      enrolled.forEach(key => {
+        const subName = subjectNames[key];
+        const curr = Number(exam.scores[key]);
+        const delta = subjectDeltas[key];
+
+        if (curr === 100) {
+          totalReward += policy.high100Amt;
+          details.push(`${subName} 100 分滿分：+$${policy.high100Amt}`);
+        } else if (curr >= 90) {
+          totalReward += policy.high90Amt;
+          details.push(`${subName} ${curr} 分（≥90）：+$${policy.high90Amt}`);
+        }
+
+        if (delta !== null) {
+          if (delta >= 15) {
+            if (curr >= 60) {
+              const amt = getStepTierAmount(delta, policy);
+              totalReward += amt;
+              details.push(`${subName} 較前次進步 +${delta} 分（達60分）：+$${amt}`);
+            } else {
+              details.push(`${subName} 進步 +${delta} 分，但未達 60 分門檻（不發放進步獎）`);
+            }
+          } else if (delta <= -15) {
+            const drop = Math.abs(delta);
+            const ded = getStepTierAmount(drop, policy);
+            totalDeduction += ded;
+            details.push(`${subName} 較前次退步 -${drop} 分：-$${ded}`);
+          }
+        }
+      });
+
+      if (Number(exam.classRank) === 1 && policy.rank1Amt > 0) {
+        totalReward += policy.rank1Amt;
+        details.push(`班排第 1 名：+$${policy.rank1Amt}`);
+      } else if (Number(exam.classRank) === 2 && policy.rank2Amt > 0) {
+        totalReward += policy.rank2Amt;
+        details.push(`班排第 2 名：+$${policy.rank2Amt}`);
+      } else if (Number(exam.classRank) === 3 && policy.rank3Amt > 0) {
+        totalReward += policy.rank3Amt;
+        details.push(`班排第 3 名：+$${policy.rank3Amt}`);
+      }
+
+      const matchedSchoolTier = policy.schoolTiers.find(
+        t => Number(exam.schoolRank) >= Number(t.minRank) && Number(exam.schoolRank) <= Number(t.maxRank)
+      );
+      if (matchedSchoolTier && Number(matchedSchoolTier.amount) > 0) {
+        totalReward += Number(matchedSchoolTier.amount);
+        details.push(`校排第 ${exam.schoolRank} 名（級距 ${matchedSchoolTier.minRank}～${matchedSchoolTier.maxRank}）：+$${matchedSchoolTier.amount}`);
+      }
+
+      if (studentName) {
+        enrolled.forEach(key => {
+          const peers = studentGradeStore.map(stu=>{
+            const ex=(stu.exams||[]).find(e=>e.term===exam.term && (e.enrolled||[]).includes(key));
+            return ex?{name:stu.studentName,score:Number(ex.scores[key])}:null;
+          }).filter(Boolean).sort((a,b)=>b.score-a.score);
+          const curr = Number(exam.scores[key]);
+          const rank = 1 + peers.filter(x=>x.score>curr).length; // 同分同名次，不依匯入順序
+          let amt=0;
+          if(rank===1 && curr>=95) amt=300;
+          else if(rank===2 && curr>=95) amt=200;
+          else if(rank===3 && curr>=90) amt=100;
+          if(amt>0){ totalReward+=amt; details.push(`${subjectNames[key]} 龍虎榜第 ${rank} 名（${curr}分）：+$${amt}`); }
+        });
+      }
+      const netAmount = totalReward - totalDeduction;
+      return {
+        enrolled,
+        subjectDeltas,
+        totalReward,
+        totalDeduction,
+        netAmount,
+        details
+      };
+    }
+
+    function recalculateAllRecords() {
+      let totalNet = 0;
+      studentGradeStore.forEach(st => {
+        if (st.exams.length > 0) {
+          const lastIdx = st.exams.length - 1;
+          const prevEx = lastIdx > 0 ? st.exams[lastIdx - 1] : null;
+          const settlement = evaluateExamSettlement(st.exams[lastIdx], prevEx, scholarshipPolicy, st.studentName);
+          totalNet += settlement.netAmount;
+        }
+      });
+      document.getElementById("homeSubmittedCount").textContent = `${studentGradeStore.length} 位`;
+      const netEl = document.getElementById("homeTotalNetReward");
+      netEl.textContent = totalNet >= 0 ? `$${totalNet}` : `-$${Math.abs(totalNet)}`;
+      netEl.classList.toggle("neg", totalNet < 0);
+    }
+
+    function renderQuickChecks() {
+      document.getElementById("enrolledQuickChecks").innerHTML = subjectKeys.map(key => {
+        const checked = enrolledSet.has(key);
+        return `
+          <label class="check-pill ${checked ? "checked" : ""}">
+            <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleEnrolled('${key}', this.checked)" />
+            ${subjectNames[key]}
+          </label>
+        `;
+      }).join("");
+    }
+
+    function renderScoreInputs() {
+      const prevMap = getPreviousScoresForForm();
+      const currentVals = {};
+      subjectKeys.forEach(key => {
+        const el = document.getElementById(`score-${key}`);
+        currentVals[key] = el ? el.value : (prevMap[key] !== undefined ? prevMap[key] : 85);
+      });
+
+      document.getElementById("scoreInputs").innerHTML = subjectKeys.map(key => {
+        const isEnrolled = enrolledSet.has(key);
+        const prevText = prevMap[key] !== undefined ? `前次：${prevMap[key]} 分` : "前次：尚無紀錄";
+        return `
+          <div class="subject-card ${isEnrolled ? "enrolled" : ""}">
+            <div class="subject-head">
+              <span>${subjectNames[key]}</span>
+              <label class="subject-toggle-label">
+                <input type="checkbox" ${isEnrolled ? "checked" : ""} onchange="toggleEnrolled('${key}', this.checked)" />
+                ${isEnrolled ? "有補・計入" : "未補"}
+              </label>
+            </div>
+            <input
+              type="number"
+              min="0"
+              max="100"
+              inputmode="decimal"
+              id="score-${key}"
+              value="${currentVals[key]}"
+              placeholder="輸入分數"
+            />
+            <div class="prev-hint">${prevText}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function getPreviousScoresForForm() {
+      const name = document.getElementById("studentNameInput").value.trim();
+      const term = document.getElementById("examTermSelect").value;
+      const st = studentGradeStore.find(s => s.studentName === name);
+      if (!st || !st.exams.length) return {};
+      const sameTermIdx = st.exams.findIndex(e => e.term === term);
+      if (sameTermIdx > 0) return st.exams[sameTermIdx - 1].scores;
+      if (sameTermIdx === -1) return st.exams[st.exams.length - 1].scores;
+      return {};
+    }
+
+    function onStudentOrTermChange() {
+      const name = document.getElementById("studentNameInput").value.trim();
+      const term = document.getElementById("examTermSelect").value;
+      const st = studentGradeStore.find(s => s.studentName === name);
+      if (st) {
+        const found = st.exams.find(e => e.term === term);
+        if (found) {
+          enrolledSet = new Set(found.enrolled);
+          renderQuickChecks();
+          subjectKeys.forEach(k => {
+            const el = document.getElementById(`score-${k}`);
+            if (el) el.value = found.scores[k];
+          });
+          document.getElementById("classRank").value = found.classRank;
+          document.getElementById("schoolRank").value = found.schoolRank;
+        }
+      }
+      renderScoreInputs();
+    }
+
+    function toggleEnrolled(key, isChecked) {
+      if (isChecked) enrolledSet.add(key);
+      else enrolledSet.delete(key);
+      renderQuickChecks();
+      renderScoreInputs();
+      document.getElementById("resultBox").className = "result-box";
+    }
+
+    async function submitAndCalcGrade() {
+      const studentName = document.getElementById("studentNameInput").value.trim();
+      const term = document.getElementById("examTermSelect").value;
+
+      if (!studentName) {
+        alert("請填寫學生姓名！");
+        document.getElementById("studentNameInput").focus();
+        return;
+      }
+
+      const enrolled = subjectKeys.filter(k => enrolledSet.has(k));
+      if (enrolled.length === 0) {
+        alert("請至少打勾一科「有補習的科目」！");
+        return;
+      }
+
+      const scores = {};
+      for (const key of subjectKeys) {
+        const raw = document.getElementById(`score-${key}`).value.trim();
+        const val = Number(raw);
+        if (raw === "" || Number.isNaN(val) || val < 0 || val > 100) {
+          alert(`請填寫「${subjectNames[key]}」分數（0～100）`);
+          document.getElementById(`score-${key}`).focus();
+          return;
+        }
+        scores[key] = val;
+      }
+
+      const classRankRaw = document.getElementById("classRank").value.trim();
+      const schoolRankRaw = document.getElementById("schoolRank").value.trim();
+      const classRank = Number(classRankRaw);
+      const schoolRank = Number(schoolRankRaw);
+
+      if (!classRankRaw || Number.isNaN(classRank) || classRank < 1) {
+        alert("請填寫有效的班級排名");
+        document.getElementById("classRank").focus();
+        return;
+      }
+      if (!schoolRankRaw || Number.isNaN(schoolRank) || schoolRank < 1) {
+        alert("請填寫有效的校排名");
+        document.getElementById("schoolRank").focus();
+        return;
+      }
+
+      const consentPublic = document.getElementById("consentPublic").checked;
+
+      let studentObj = studentGradeStore.find(s => s.studentName === studentName);
+      if (!studentObj) {
+        studentObj = { studentName, consentPublic, exams: [] };
+        studentGradeStore.push(studentObj);
+      } else {
+        studentObj.consentPublic = consentPublic;
+      }
+
+      const existingTermIdx = studentObj.exams.findIndex(e => e.term === term);
+      const existingProofs = existingTermIdx !== -1 && Array.isArray(studentObj.exams[existingTermIdx].proofs)
+        ? studentObj.exams[existingTermIdx].proofs
+        : [];
+
+      const newExamRecord = {
+        id: existingTermIdx !== -1 ? studentObj.exams[existingTermIdx].id : `ex-${Date.now()}`,
+        term,
+        enrolled: [...enrolled],
+        scores,
+        classRank,
+        schoolRank,
+        proofs: [...existingProofs, ...draftProofs]
+      };
+
+      if (existingTermIdx !== -1) {
+        studentObj.exams[existingTermIdx] = newExamRecord;
+      } else {
+        studentObj.exams.push(newExamRecord);
+      }
+
+
+      // 多張證明先在裝置端直向合併成一張再上傳，現行收件匣只收單張 proof 也不會漏照片
+      async function combineProofsBase64(proofs) {
+        const usable = (proofs || []).filter(x => x && x.dataUrl);
+        if (!usable.length) return "";
+        if (usable.length === 1) return usable[0].dataUrl.split(",")[1] || "";
+        const images = await Promise.all(usable.map(x => new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = reject;
+          img.src = x.dataUrl;
+        })));
+        const width = Math.min(1200, Math.max(...images.map(img => img.naturalWidth || img.width || 1200)));
+        const heights = images.map(img => Math.round(width * (img.naturalHeight || img.height) / (img.naturalWidth || img.width)));
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = heights.reduce((a, b) => a + b, 0);
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        let y = 0;
+        images.forEach((img, i) => { ctx.drawImage(img, 0, y, width, heights[i]); y += heights[i]; });
+        return canvas.toDataURL("image/jpeg", 0.82).split(",")[1] || "";
+      }
+
+      // 自動上傳成績到導師收件匣（Google 試算表）
+      try {
+        const total = subjectKeys.reduce((a,k)=>a+(scores[k]||0),0);
+        await fetch(GRADE_INBOX_URL, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain"},
+          body: JSON.stringify({name:studentName, exam:term, subjects:JSON.stringify(scores), total, rank:`班排${classRank}/校排${schoolRank}`, note: (consentPublic ? "同意公開" : "") + "|補習:" + enrolled.join(","),
+            proof: await combineProofsBase64(draftProofs)})});
+      } catch(e) {
+        console.warn(e);
+        alert("成績已存在這支裝置，但上傳導師收件匣失敗，請檢查網路後再送一次。");
+      }
+
+      draftProofs = [];
+      renderDraftProofs();
+      renderStorageQuotaIndicator();
+
+      const activeIdx = existingTermIdx !== -1 ? existingTermIdx : studentObj.exams.length - 1;
+      const prevExam = activeIdx > 0 ? studentObj.exams[activeIdx - 1] : null;
+      const settlement = evaluateExamSettlement(newExamRecord, prevExam, scholarshipPolicy);
+
+      renderResultBox(studentName, newExamRecord, prevExam, settlement, consentPublic);
+      recalculateAllRecords();
+      renderTeacherGradeOverview();
+      saveAllDataToStorage(false);
+    }
+
+    function renderResultBox(studentName, exam, prevExam, settlement, consentPublic) {
+      const { totalReward, totalDeduction, netAmount, details, enrolled, subjectDeltas } = settlement;
+      const box = document.getElementById("resultBox");
+
+      let boxClass = "fail";
+      let headline = "本次無獎金也無扣款";
+      if (netAmount > 0) {
+        boxClass = "pass";
+        headline = "🎉 已存檔並核對進退步：符合獎學金發放！";
+      } else if (netAmount < 0) {
+        boxClass = "net-neg";
+        headline = "⚠️ 已存檔並核對進退步：有退步扣款項目";
+      }
+
+      const deltaSummary = subjectKeys.map(k => {
+        const d = subjectDeltas[k];
+        if (d === null) return `${subjectNames[k]}：首筆紀錄`;
+        const sign = d > 0 ? `+${d}` : `${d}`;
+        return `${subjectNames[k]}：${sign}`;
+      }).join("、");
+
+      const proofSummary = exam.proofs && exam.proofs.length
+        ? exam.proofs.map(p =>
+            `<button type="button" class="proof-badge-link" onclick="openProofModal('${encodeURIComponent(p.name)}', '${encodeURIComponent(p.proofType + '・' + p.subjectLabel + '・' + formatBytes(p.sizeBytes))}', '${encodeURIComponent(p.dataUrl)}')">📎 ${p.proofType}（${p.subjectLabel}）</button>`
+          ).join("")
+        : `<span style="color:var(--muted);">尚未上傳證明圖片</span>`;
+
+      box.className = `result-box show ${boxClass}`;
+      box.innerHTML = `
+        <strong style="font-size:15px;">${headline}</strong>
+        <p style="font-size:12.5px; color:var(--muted); margin-top:3px;">
+          學生：<strong>${studentName}</strong>｜期別：<strong>${exam.term}</strong>（班排第 <strong>${exam.classRank}</strong> 名・校排第 <strong>${exam.schoolRank}</strong> 名）<br/>
+          比對基準：${prevExam ? `前次「${prevExam.term}」` : "無前次段考紀錄"}｜補習科目：<strong>${enrolled.map(k => subjectNames[k]).join("、")}</strong><br/>
+          全科進退步核對：${deltaSummary}
+        </p>
+        <div style="margin:8px 0; font-size:12px;">
+          <strong>已附考卷／成績單證明：</strong>${proofSummary}
+        </div>
+        <div class="result-kpi">
+          <div class="kpi-item">
+            <div class="kpi-val">+$${totalReward}</div>
+            <div class="kpi-lbl">獎金小計</div>
+          </div>
+          <div class="kpi-item">
+            <div class="kpi-val neg">-$${totalDeduction}</div>
+            <div class="kpi-lbl">退步扣款</div>
+          </div>
+          <div class="kpi-item">
+            <div class="kpi-val ${netAmount < 0 ? "neg" : ""}">${netAmount >= 0 ? "$" + netAmount : "-$" + Math.abs(netAmount)}</div>
+            <div class="kpi-lbl">總結算金額</div>
+          </div>
+        </div>
+        ${details.length > 0
+          ? `<ul style="padding-left:18px; font-size:13px; margin-bottom:8px;">
+              ${details.map(d => `<li>${d}</li>`).join("")}
+             </ul>`
+          : `<div style="font-size:13px; color:var(--muted); margin-bottom:8px;">本次未觸發獎金或退步扣款級距。</div>`
+        }
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between;">
+          <span style="font-size:12px; color:var(--muted);">
+            龍虎榜等全班成績全部到齊後才額外計算，此處金額未含龍虎榜。<br/>榮譽榜偏好：${consentPublic ? "同意顯示暱稱" : "僅納入統計，不公開姓名"}
+          </span>
+        </div>
+      `;
+    }
+
+    function collectAllDistinctTerms() {
+      const set = new Set(examTermOptions);
+      studentGradeStore.forEach(st => {
+        (st.exams || []).forEach(ex => {
+          if (ex && ex.term) set.add(ex.term);
+        });
+      });
+      return Array.from(set);
+    }
+
+
+
+    async function exportScholarshipPDF(onlyName) {
+      const rows = [];
+      let grand = 0;
+      let rangeStart="", rangeEnd="";
+      for (const stu of studentGradeStore) {
+        if (onlyName && stu.studentName!==onlyName) continue;
+        if (!stu.exams || !stu.exams.length) continue;
+        let carry=0, prevCarry=0;
+        stu.exams.forEach((exam,i)=>{
+          const prev = i>0 ? stu.exams[i-1] : null;
+          const st = evaluateExamSettlement(exam, prev, scholarshipPolicy, stu.studentName);
+          prevCarry = carry;
+          const raw = st.netAmount + carry;
+          carry = Math.min(0, raw);
+          if(onlyName || i===stu.exams.length-1){
+            const total = subjectKeys.reduce((a,k)=>a+(Number(exam.scores[k])||0),0);
+            const pay = Math.max(0, raw);
+            grand += pay;
+            if(onlyName){ if(i===0) rangeStart = exam.term; }
+            else if(!rangeStart || (prev && prev.term<rangeStart)) rangeStart = prev?prev.term:exam.term;
+            if(exam.term>rangeEnd) rangeEnd = exam.term;
+            rows.push({name:stu.studentName, term:exam.term, prevTerm:prev?prev.term:"", scores:exam.scores, prevScores:prev?prev.scores:null, enrolled:exam.enrolled||[], total,
+              classRank:exam.classRank, schoolRank:exam.schoolRank,
+              reward:st.totalReward, deduction:st.totalDeduction, net:pay, prevCarry, carry, details:st.details});
+          }
+        });
+      }
+      const head = subjectKeys.map(k=>`<th>${subjectNames[k]}</th>`).join("");
+      const body = rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r.name}<br><span style="font-size:11px;">${r.term.replace("115學年 ","").replace("第1學期","上學期").replace("第2學期","下學期")}</span></td>${subjectKeys.map(k=>{const cur=r.scores[k]??"-";const pv=r.prevScores?r.prevScores[k]:null;const d=pv!=null?cur-pv:null;const dt=d===null?"":`<br><span style="font-size:11px;color:${d>=0?"#16a34a":"#dc2626"};">上次${pv} ${d>=0?"+":""}${d}</span>`;return r.enrolled.includes(k)?`<td style="background:#fef3c7;font-weight:800;">★${cur}${dt}</td>`:`<td style="color:#999;">${cur}${dt}</td>`;}).join("")}<td>${r.total}</td><td>${r.classRank}</td><td>${r.schoolRank}</td><td style="text-align:left;font-size:12px;">${r.details.length ? "核對明細：" + r.details.join("；") : "核對明細：無獎項"}</td><td>$${r.reward}</td><td>$${r.deduction}</td><td>${r.prevCarry?`上次欠扣 $${-r.prevCarry}<br>`:""}<b>實領 $${r.net}</b>${r.carry?`<br><span style="color:#dc2626;">欠扣 $${-r.carry} 累積下次</span>`:""}</td></tr>`).join("");
+      const box=document.createElement("div");
+      box.innerHTML=`<div style="font-family:'Microsoft JhengHei',sans-serif;padding:24px;background:#fff;width:1100px;">
+        <h2 style="text-align:center;">文鼎國三班 ${onlyName?onlyName+" 歷年成績與獎學金":"成績單與獎學金彙整"}</h2>
+        <p>${rangeStart}～${rangeEnd}｜★黃底＝有補習科目｜匯出日期：${new Date().toLocaleDateString("zh-TW")}</p>
+        <table style="width:100%;border-collapse:collapse;font-size:13px;"><style>th,td{border:1px solid #999;padding:6px;text-align:center;}th{background:#eef2ff;}</style>
+        <tr><th>#</th><th>姓名</th>${head}<th>總分</th><th>班排</th><th>校排</th><th>獎金計算明細</th><th>獎金</th><th>扣款</th><th>實際可領</th></tr>${body}</table>
+        <div style="text-align:right;font-size:16px;font-weight:700;margin-top:12px;">${onlyName?"歷次實領累計":"全班應發總額"}：$${grand}</div></div>`;
+      box.style.cssText="position:fixed;left:-9999px;top:0;"; document.body.appendChild(box);
+      try{
+        const load=src=>new Promise((res,rej)=>{const sc=document.createElement("script");sc.src=src;sc.onload=res;sc.onerror=rej;document.head.appendChild(sc);});
+        if(!window.html2canvas) await load("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
+        if(!window.jspdf) await load("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+        const canvas=await html2canvas(box.firstChild,{scale:2});
+        const pdf=new window.jspdf.jsPDF({orientation:"landscape",unit:"mm",format:"a4"});
+        const img=canvas.toDataURL("image/jpeg",0.92), hmm=canvas.height*297/canvas.width;
+        let y=0; while(y<hmm){ if(y>0) pdf.addPage(); pdf.addImage(img,"JPEG",0,-y,297,hmm); y+=210; }
+        pdf.save("文鼎國三班_成績獎學金彙整_"+new Date().toISOString().slice(0,10)+".pdf");
+      }catch(e){ alert("PDF 下載失敗："+e.message); }
+      box.remove();
+    }
+    function togglePaid(key,checked){
+      let paid=JSON.parse(localStorage.getItem("scholarshipPaid")||"[]");
+      if(checked && !paid.includes(key)) paid.push(key);
+      if(!checked) paid=paid.filter(k=>k!==key);
+      localStorage.setItem("scholarshipPaid",JSON.stringify(paid));
+      renderScholarshipSummary();
+    }
+    function renderScholarshipSummary() {
+      const el = document.getElementById("scholarshipSummary");
+      if (!el) return;
+      const rows = [];
+      let grand = 0;
+      for (const stu of studentGradeStore) {
+        if (!stu.exams || !stu.exams.length) continue;
+        const exam = stu.exams[stu.exams.length - 1];
+        const prev = stu.exams.length > 1 ? stu.exams[stu.exams.length - 2] : null;
+        const st = evaluateExamSettlement(exam, prev, scholarshipPolicy, stu.studentName);
+        let carry=0;
+        const history = stu.exams.map((ex,i)=>{ const s2=evaluateExamSettlement(ex, i>0?stu.exams[i-1]:null, scholarshipPolicy, stu.studentName); const raw=s2.netAmount+carry; const pay=Math.max(0,raw); carry=Math.min(0,raw); return {term:ex.term, net:pay, raw:s2.netAmount, carry}; });
+        const lastHist = history[history.length-1];
+        const prevCarry = history.length>1 ? history[history.length-2].carry : 0;
+        rows.push({name: stu.studentName, term: exam.term, reward: st.totalReward, deduction: st.totalDeduction, net: lastHist.net, prevCarry, carry: lastHist.carry, details: st.details, history});
+        grand += lastHist.net;
+      }
+      rows.sort((a,b) => b.net - a.net);
+      el.innerHTML = `<strong>💰 獎學金彙整（最新一次段考）</strong> <span style="font-size:12px;color:#b45309;">龍虎榜依目前已匯入成績暫算，全班到齊後定案</span> <button type="button" class="btn-pdf" onclick="exportScholarshipPDF()">📄 匯出成績＋獎學金 PDF</button>
+        <div style="font-size:13px;margin-top:6px;">` +
+        (rows.length ? rows.map(r => `<details style="padding:5px 0;border-bottom:1px solid #dcfce7;"><summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;"><span>${r.name}（${r.term}）</span><span>獎金 $${r.reward}${r.deduction ? `－扣 $${r.deduction}` : ""}${r.prevCarry ? `－上次欠扣 $${-r.prevCarry}` : ""}＝實領 <b>$${r.net}</b>${r.carry ? `（欠扣 $${-r.carry} 累積下次）` : ""}</span></summary><div style="font-size:12px;color:#555;">${r.details.length ? "核對明細：" + r.details.join("；") : "核對明細：無獎項"}</div><div style="font-size:12px;color:#0369a1;">歷次領獎：${r.history.map(h=>`${h.term.split(" ").pop()} 實領$${h.net}${h.carry?`（欠扣$${-h.carry}累積下次）`:""}`).join("｜")}（累計實領 $${r.history.reduce((a,h)=>a+h.net,0)}）</div></details>`).join("")
+        : "尚無成績資料") +
+        `</div><div style="text-align:right;font-weight:700;margin-top:8px;">全班應發總額：$${grand}</div>`;
+    }
+    function renderTeacherGradeOverview() {
+      renderScholarshipSummary();
+      const datalist = document.getElementById("studentDatalist");
+      const pdfSelect = document.getElementById("pdfStudentFilter");
+      const pdfExamSelect = document.getElementById("pdfExamSelect");
+      const prevFilterVal = pdfSelect.value;
+      const prevExamVal = pdfExamSelect.value;
+
+      datalist.innerHTML = studentGradeStore.map(s => `<option value="${s.studentName}"></option>`).join("");
+      pdfSelect.innerHTML = `<option value="ALL">單生篩選：全部學生</option>` +
+        studentGradeStore.map(s => `<option value="${s.studentName}">單生：${s.studentName}</option>`).join("");
+      if ([...pdfSelect.options].some(o => o.value === prevFilterVal)) {
+        pdfSelect.value = prevFilterVal;
+      }
+
+      const distinctTerms = collectAllDistinctTerms();
+      pdfExamSelect.innerHTML = `<option value="ALL_EXAMS">全班範圍：全部段考（一次段考＝一頁）</option>` +
+        distinctTerms.map(t => `<option value="${t}">單次段考一頁：${t}</option>`).join("");
+      if ([...pdfExamSelect.options].some(o => o.value === prevExamVal)) {
+        pdfExamSelect.value = prevExamVal;
+      }
+
+      const container = document.getElementById("teacherGradeList");
+      if (!isTeacherMode) {
+        container.innerHTML = "";
+        return;
+      }
+      if (!studentGradeStore.length) {
+        container.innerHTML = `<p style="font-size:13px; color:var(--muted);">目前尚無學生段考紀錄。</p>`;
+        return;
+      }
+
+      container.innerHTML = studentGradeStore.map((st, sIdx) => {
+        const rowsHtml = st.exams.map((ex, eIdx) => {
+          const prevEx = eIdx > 0 ? st.exams[eIdx - 1] : null;
+          const setl = evaluateExamSettlement(ex, prevEx, scholarshipPolicy, st.studentName);
+          const avgAll = (subjectKeys.reduce((acc, k) => acc + Number(ex.scores[k]), 0) / subjectKeys.length).toFixed(1);
+          const netText = setl.netAmount >= 0 ? `+$${setl.netAmount}` : `-$${Math.abs(setl.netAmount)}`;
+          const proofCount = Array.isArray(ex.proofs) ? ex.proofs.length : 0;
+
+          const subjCells = subjectKeys.map(k => {
+            const d = setl.subjectDeltas[k];
+            const isEnr = ex.enrolled.includes(k);
+            let dBadge = "";
+            if (d !== null && d !== 0) {
+              dBadge = `<br/><span class="${d > 0 ? "delta-pos" : "delta-neg"}">${d > 0 ? "+" + d : d}</span>`;
+            }
+            return `<td>${ex.scores[k]}${isEnr ? "★" : ""}${dBadge}</td>`;
+          }).join("");
+
+          return `
+            <tr>
+              <td><strong>${ex.term}</strong></td>
+              ${subjCells}
+              <td>${avgAll}</td>
+              <td>班${ex.classRank}/校${ex.schoolRank}</td>
+              <td>${proofCount > 0 ? `${proofCount}張` : "-"}</td>
+              <td class="${setl.netAmount < 0 ? "delta-neg" : "delta-pos"}">${netText}</td>
+              <td>
+                ${isTeacherMode ? `
+                  <button type="button" class="btn-sm warn" onclick="loadExamIntoForm(${sIdx}, ${eIdx})">✏️ 編輯</button>
+                  <button type="button" class="btn-danger-sm" onclick="deleteExamRecord(${sIdx}, ${eIdx})">刪</button>
+                ` : `<span style="color:var(--muted);">唯讀</span>`}
+              </td>
+            </tr>
+          `;
+        }).join("");
+
+        const latestIdx = st.exams.length - 1;
+        const latestExam = st.exams[latestIdx];
+        const latestPrev = latestIdx > 0 ? st.exams[latestIdx - 1] : null;
+        const latestSetl = latestExam ? evaluateExamSettlement(latestExam, latestPrev, scholarshipPolicy, st.studentName) : null;
+
+        const allProofsHtml = st.exams.flatMap(ex =>
+          (ex.proofs || []).map(p =>
+            `<button type="button" class="proof-badge-link" onclick="openProofModal('${encodeURIComponent(p.name)}', '${encodeURIComponent(ex.term + '・' + p.proofType + '・' + p.subjectLabel + '・' + formatBytes(p.sizeBytes))}', '${encodeURIComponent(p.dataUrl)}')">📎 ${ex.term}｜${p.proofType}（${p.subjectLabel}）</button>`
+          )
+        ).join("");
+
+        return `
+          <details class="student-record-card"><summary style="cursor:pointer;list-style:none;">
+            <div class="student-record-head">
+              <div>
+                <strong style="font-size:14.5px;">${st.studentName}</strong>
+                <span class="tag blue" style="margin-left:6px;">已保留 ${st.exams.length} 次段考</span>
+                ${latestSetl ? `
+                  <span class="tag ${latestSetl.netAmount >= 0 ? "green" : "red"}" style="margin-left:4px;">
+                    最新結算：${latestSetl.netAmount >= 0 ? "$" + latestSetl.netAmount : "-$" + Math.abs(latestSetl.netAmount)}
+                  </span>
+                ` : ""}
+              </div>
+              <div style="display:flex; gap:6px;">
+                ${isTeacherMode ? `
+                  <button type="button" class="btn-danger-sm" onclick="deleteStudentAllRecords(${sIdx})">移除學生</button>
+                ` : ""}
+              </div>
+            </div>
+            </summary>
+            <div style="font-size:11.5px; color:var(--muted);">
+              ★ 代表有補習並納入獎懲計算；正負數為相較前一次段考之進退步。
+            </div>
+            <div class="history-table-wrap">
+              <table class="hist-table">
+                <thead>
+                  <tr>
+                    <th>段考期別</th>
+                    ${subjectKeys.map(k => `<th>${subjectNames[k]}</th>`).join("")}
+                    <th>全科均</th>
+                    <th>排名</th>
+                    <th>證明</th>
+                    <th>獎懲淨額</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+            ${allProofsHtml ? `
+              <div style="font-size:12px; margin-top:8px;">
+                <strong>已上傳考卷／成績單證明：</strong>${allProofsHtml}
+              </div>
+            ` : ""}
+            ${latestSetl && latestSetl.details.length ? `
+              <div style="font-size:12px; color:var(--text); margin-top:6px;">
+                <strong>核對明細：</strong>${latestSetl.details.join("；")}
+              </div>
+            ` : ""}
+          </details>
+        `;
+      }).join("");
+    }
+
+    function loadExamIntoForm(sIdx, eIdx) {
+      const st = studentGradeStore[sIdx];
+      if (!st || !st.exams[eIdx]) return;
+      const ex = st.exams[eIdx];
+      document.getElementById("studentNameInput").value = st.studentName;
+      if (!examTermOptions.includes(ex.term)) {
+        examTermOptions.push(ex.term);
+        const studentsNav = document.getElementById("studentsNavBtn");
+      if (studentsNav) studentsNav.style.display = isTeacherMode ? "" : "none";
+      if (!isTeacherMode && document.getElementById("tab-students").classList.contains("active")) switchTab("home");
+      renderStudentRoster();
+      renderTermOptionsEditor();
+      }
+      renderTermSelect(ex.term);
+      document.getElementById("classRank").value = ex.classRank;
+      document.getElementById("schoolRank").value = ex.schoolRank;
+      document.getElementById("consentPublic").checked = !!st.consentPublic;
+      enrolledSet = new Set(ex.enrolled);
+      renderQuickChecks();
+      renderScoreInputs();
+      subjectKeys.forEach(k => {
+        const el = document.getElementById(`score-${k}`);
+        if (el) el.value = ex.scores[k];
+      });
+      switchTab("grades");
+      document.querySelector("#tab-grades .card").scrollIntoView({ behavior: "smooth" });
+      alert(`已載入「${st.studentName} - ${ex.term}」成績，修改或補傳證明後按送出即可存檔更新！`);
+    }
+
+    function deleteExamRecord(sIdx, eIdx) {
+      const st = studentGradeStore[sIdx];
+      if (!st || !st.exams[eIdx]) return;
+      if (!confirm(`確定要刪除「${st.studentName}」的「${st.exams[eIdx].term}」成績紀錄嗎？`)) return;
+      st.exams.splice(eIdx, 1);
+      if (st.exams.length === 0) {
+        studentGradeStore.splice(sIdx, 1);
+      }
+      recalculateAllRecords();
+      renderTeacherGradeOverview();
+      renderStorageQuotaIndicator();
+      saveAllDataToStorage(false);
+    }
+
+    function deleteStudentAllRecords(sIdx) {
+      const st = studentGradeStore[sIdx];
+      if (!st) return;
+      if (!confirm(`確定要刪除「${st.studentName}」的全部段考紀錄嗎？`)) return;
+      studentGradeStore.splice(sIdx, 1);
+      recalculateAllRecords();
+      renderTeacherGradeOverview();
+      renderStorageQuotaIndicator();
+      saveAllDataToStorage(false);
+    }
+
+    // 8. 全班成績下載 PDF（一次段考獨立一頁，專為 40~50 筆學生成績最佳化，不含獎學金）
+    function createSingleExamPerPagePdfBlob(examPages) {
+      // 橫向 A4 (841.89 x 595.28 pt) 搭配高解析度畫布 (1754 x 1240 px)，
+      // 讓 10 欄（姓名＋7科＋平均＋班排/校排）與 40～50 列學生在同一頁清晰呈現、不跨頁斷裂！
+      const pageWidthPt = 841.89;
+      const pageHeightPt = 595.28;
+      const canvasWidth = 1754;
+      const canvasHeight = 1240;
+      const marginX = 46;
+      const topMargin = 38;
+      const bottomMargin = 34;
+      const contentWidth = canvasWidth - marginX * 2;
+
+      const pagesCanvas = [];
+
+      function renderOneExamPageCanvas(pageObj, pageIndex, totalPagesCount) {
+        const c = document.createElement("canvas");
+        c.width = canvasWidth;
+        c.height = canvasHeight;
+        const ctx = c.getContext("2d");
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+        // 頁首標題區
+        ctx.fillStyle = "#1e3a8a";
+        ctx.fillRect(marginX, 24, contentWidth, 4);
+
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 23px 'Noto Sans TC', 'Microsoft JhengHei', sans-serif";
+        ctx.fillText(`文鼎國三班 — ${pageObj.termTitle} 全班成績單（不含獎學金）`, marginX, topMargin + 18);
+
+        ctx.fillStyle = "#475569";
+        ctx.font = "14px 'Noto Sans TC', 'Microsoft JhengHei', sans-serif";
+        const statsText = `共 ${pageObj.rows.length} 筆學生成績｜產出時間：${new Date().toLocaleString("zh-TW")}｜第 ${pageIndex + 1} / ${totalPagesCount} 頁（一次段考＝一頁）`;
+        ctx.textAlign = "right";
+        ctx.fillText(statsText, canvasWidth - marginX, topMargin + 16);
+        ctx.textAlign = "left";
+
+        const tableTopY = topMargin + 34;
+        const availableTableHeight = canvasHeight - bottomMargin - tableTopY;
+        const rowCount = Math.max(1, pageObj.rows.length);
+        const totalSlots = rowCount + 1; // 1 列表頭 + N 列學生
+        const computedRowH = Math.floor(availableTableHeight / totalSlots);
+        const rowHeight = Math.max(17, Math.min(34, computedRowH));
+        const fontSize = rowHeight >= 25 ? 14 : (rowHeight >= 21 ? 12.5 : 11);
+
+        // 欄位寬度配置：座號/序號(64) + 學生姓名(210) + 7科各(148) + 全科均(138) + 班排/校排(168) = 1662
+        const colWidths = [
+          64,
+          210,
+          148,
+          148,
+          148,
+          148,
+          148,
+          148,
+          148,
+          132,
+          168
+        ];
+        // 縮放至精確貼合 contentWidth
+        const rawSum = colWidths.reduce((a, b) => a + b, 0);
+        const scale = contentWidth / rawSum;
+        const finalWidths = colWidths.map(w => Math.floor(w * scale));
+        finalWidths[finalWidths.length - 1] += contentWidth - finalWidths.reduce((a, b) => a + b, 0);
+
+        const headers = ["#", "學生姓名", ...subjectKeys.map(k => subjectNames[k]), "全科均", "班排 / 校排"];
+
+        // 繪製表頭
+        let cx = marginX;
+        for (let col = 0; col < headers.length; col++) {
+          const w = finalWidths[col];
+          ctx.fillStyle = "#1e3a8a";
+          ctx.fillRect(cx, tableTopY, w, rowHeight);
+          ctx.strokeStyle = "#64748b";
+          ctx.lineWidth = 1;
+          ctx.strokeRect(cx, tableTopY, w, rowHeight);
+
+          ctx.fillStyle = "#ffffff";
+          ctx.font = `bold ${Math.min(15, fontSize + 1)}px 'Noto Sans TC', 'Microsoft JhengHei', sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(headers[col], cx + w / 2, tableTopY + rowHeight / 2);
+          cx += w;
+        }
+
+        // 繪製每一位學生（保證全部塞入同一頁）
+        for (let r = 0; r < pageObj.rows.length; r++) {
+          const ry = tableTopY + (r + 1) * rowHeight;
+          const rowCells = pageObj.rows[r];
+          let rx = marginX;
+
+          for (let col = 0; col < headers.length; col++) {
+            const w = finalWidths[col];
+            const isZebra = r % 2 === 1;
+            ctx.fillStyle = col === 1 ? (isZebra ? "#eff6ff" : "#f8fafc") : (isZebra ? "#f8fafc" : "#ffffff");
+            ctx.fillRect(rx, ry, w, rowHeight);
+            ctx.strokeStyle = "#cbd5e1";
+            ctx.lineWidth = 1;
+            ctx.strokeRect(rx, ry, w, rowHeight);
+
+            const textVal = rowCells[col] !== undefined && rowCells[col] !== null ? String(rowCells[col]) : "-";
+            ctx.fillStyle = col === 1 ? "#0f172a" : "#1e293b";
+            ctx.font = (col === 1 || col === headers.length - 2)
+              ? `bold ${fontSize}px 'Noto Sans TC', 'Microsoft JhengHei', sans-serif`
+              : `${fontSize}px 'Noto Sans TC', 'Microsoft JhengHei', sans-serif`;
+
+            ctx.textAlign = col === 1 ? "left" : "center";
+            ctx.textBaseline = "middle";
+            const drawX = col === 1 ? rx + 8 : rx + w / 2;
+            ctx.fillText(textVal, drawX, ry + rowHeight / 2, w - 10);
+            rx += w;
+          }
+        }
+
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
+        return c;
+      }
+
+      for (let i = 0; i < examPages.length; i++) {
+        pagesCanvas.push(renderOneExamPageCanvas(examPages[i], i, examPages.length));
+      }
+
+      const pageJpegs = pagesCanvas.map(c => {
+        const dataUrl = c.toDataURL("image/jpeg", 0.9);
+        const base64 = dataUrl.split(",")[1];
+        const binStr = atob(base64);
+        const bytes = new Uint8Array(binStr.length);
+        for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+        return { bytes, width: c.width, height: c.height };
+      });
+
+      const totalPages = pageJpegs.length;
+      const objects = [];
+      const pageObjIds = [];
+
+      for (let i = 0; i < totalPages; i++) {
+        pageObjIds.push(3 + i * 3);
+      }
+
+      objects.push({ id: 1, body: "<< /Type /Catalog /Pages 2 0 R >>" });
+      objects.push({
+        id: 2,
+        body: `<< /Type /Pages /Kids [${pageObjIds.map(id => `${id} 0 R`).join(" ")}] /Count ${totalPages} >>`
+      });
+
+      for (let i = 0; i < totalPages; i++) {
+        const pageObjId = 3 + i * 3;
+        const imgObjId = pageObjId + 1;
+        const contentObjId = pageObjId + 2;
+        const pj = pageJpegs[i];
+
+        const streamContent = `q ${pageWidthPt.toFixed(2)} 0 0 ${pageHeightPt.toFixed(2)} 0 0 cm /Im${i} Do Q\n`;
+        const streamBytes = new TextEncoder().encode(streamContent);
+
+        objects.push({
+          id: pageObjId,
+          body: `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageWidthPt.toFixed(2)} ${pageHeightPt.toFixed(2)}] /Resources << /XObject << /Im${i} ${imgObjId} 0 R >> >> /Contents ${contentObjId} 0 R >>`
+        });
+
+        objects.push({
+          id: imgObjId,
+          isBinaryImage: true,
+          header: `<< /Type /XObject /Subtype /Image /Width ${pj.width} /Height ${pj.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${pj.bytes.length} >>\nstream\n`,
+          bytes: pj.bytes,
+          footer: `\nendstream`
+        });
+
+        objects.push({
+          id: contentObjId,
+          isContentStream: true,
+          header: `<< /Length ${streamBytes.length} >>\nstream\n`,
+          bytes: streamBytes,
+          footer: `\nendstream`
+        });
+      }
+
+      objects.sort((a, b) => a.id - b.id);
+
+      const encoder = new TextEncoder();
+      const chunks = [];
+      let offset = 0;
+
+      function pushStr(s) {
+        const b = encoder.encode(s);
+        chunks.push(b);
+        offset += b.length;
+      }
+
+      function pushBytes(b) {
+        chunks.push(b);
+        offset += b.length;
+      }
+
+      pushStr("%PDF-1.4\n");
+      const offsets = {};
+
+      for (const obj of objects) {
+        offsets[obj.id] = offset;
+        pushStr(`${obj.id} 0 obj\n`);
+        if (obj.isBinaryImage || obj.isContentStream) {
+          pushStr(obj.header);
+          pushBytes(obj.bytes);
+          pushStr(obj.footer);
+        } else {
+          pushStr(obj.body);
+        }
+        pushStr("\nendobj\n");
+      }
+
+      const xrefOffset = offset;
+      const maxId = objects.length + 2;
+      pushStr(`xref\n0 ${maxId + 1}\n`);
+      pushStr("0000000000 65535 f \n");
+      for (let id = 1; id <= maxId; id++) {
+        const offStr = String(offsets[id] || 0).padStart(10, "0");
+        pushStr(`${offStr} 00000 n \n`);
+      }
+
+      pushStr(`trailer\n<< /Size ${maxId + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`);
+
+      return new Blob(chunks, { type: "application/pdf" });
+    }
+
+    function buildExamPagesForClass(studentsList, selectedTermFilter = "ALL_EXAMS") {
+      // 找出所有有成績的段考期別（保持期別順序）
+      const termSet = new Set();
+      examTermOptions.forEach(t => {
+        const hasAny = studentsList.some(st => (st.exams || []).some(ex => ex.term === t));
+        if (hasAny) termSet.add(t);
+      });
+      studentsList.forEach(st => {
+        (st.exams || []).forEach(ex => {
+          if (ex && ex.term) termSet.add(ex.term);
+        });
+      });
+
+      let termsToRender = Array.from(termSet);
+      if (selectedTermFilter && selectedTermFilter !== "ALL_EXAMS") {
+        termsToRender = termsToRender.filter(t => t === selectedTermFilter);
+      }
+
+      if (!termsToRender.length) {
+        return [{
+          termTitle: selectedTermFilter !== "ALL_EXAMS" ? selectedTermFilter : "尚無段考紀錄",
+          rows: [[
+            "1",
+            "目前尚無段考成績資料",
+            ...subjectKeys.map(() => "-"),
+            "-",
+            "-"
+          ]]
+        }];
+      }
+
+      // 一次段考獨立一頁（每頁列出全班學生在此段考的分數與排名，不含獎學金）
+      return termsToRender.map(termName => {
+        const rows = [];
+        let seq = 1;
+        studentsList.forEach(st => {
+          const ex = (st.exams || []).find(e => e.term === termName);
+          if (!ex) return;
+          const avg = (subjectKeys.reduce((sum, k) => sum + Number(ex.scores[k] || 0), 0) / subjectKeys.length).toFixed(1);
+          rows.push([
+            String(seq++),
+            st.studentName,
+            ...subjectKeys.map(k => ex.scores[k] !== undefined && ex.scores[k] !== null ? String(ex.scores[k]) : "-"),
+            avg,
+            `班${ex.classRank} / 校${ex.schoolRank}`
+          ]);
+        });
+
+        if (rows.length === 0) {
+          rows.push([
+            "1",
+            "此段考尚無學生登錄成績",
+            ...subjectKeys.map(() => "-"),
+            "-",
+            "-"
+          ]);
+        }
+
+        return {
+          termTitle: termName,
+          rows
+        };
+      });
+    }
+
+    async function deliverPdfBlob(pdfBlob, fileName) {
+      const url = URL.createObjectURL(pdfBlob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+
+    async function downloadClassReportCardPdf() {
+      if (!isTeacherMode) { alert("僅導師模式可下載全班成績 PDF。"); return; }
+      const semesters=[["上學期","上學期"],["下學期","下學期"]];
+      let pagesHtml="";
+      for(const [label,key] of semesters){
+        const terms=[1,2,3].map(n=>`115學年 ${key} 第${n}次段考`);
+        const head=subjectKeys.map(k=>`<th colspan="3">${subjectNames[k]}</th>`).join("");
+        const sub=subjectKeys.map(()=>`<th>1</th><th>2</th><th>3</th>`).join("");
+        const body=studentGradeStore.map((stu,i)=>{
+          const ranks=terms.map(t=>{const ex=(stu.exams||[]).find(e=>e.term===t);return `<td>${ex?ex.classRank:"-"}</td>`;}).join("")+terms.map(t=>{const ex=(stu.exams||[]).find(e=>e.term===t);return `<td>${ex?ex.schoolRank:"-"}</td>`;}).join("");
+          const cells=subjectKeys.map(k=>terms.map(t=>{const ex=(stu.exams||[]).find(e=>e.term===t);return `<td>${ex?ex.scores[k]:"-"}</td>`;}).join("")).join("");
+          return `<tr><td>${i+1}</td><td>${stu.studentName}</td>${cells}${ranks}</tr>`;
+        }).join("");
+        pagesHtml+=`<div style="page-break-after:always;padding:24px;"><h2 style="text-align:center;">文鼎國三班 全班成績單（${label}）</h2>
+        <table style="width:100%;border-collapse:collapse;font-size:12px;"><style>th,td{border:1px solid #999;padding:4px;text-align:center;}th{background:#eef2ff;}</style>
+        <tr><th rowspan="2">#</th><th rowspan="2">姓名</th>${head}<th colspan="3">班排</th><th colspan="3">校排</th></tr><tr>${sub}<th>1</th><th>2</th><th>3</th><th>1</th><th>2</th><th>3</th></tr>${body}</table></div>`;
+      }
+      const box=document.createElement("div");
+      box.innerHTML=`<div style="font-family:'Microsoft JhengHei',sans-serif;background:#fff;width:1100px;">${pagesHtml}</div>`;
+      box.style.cssText="position:fixed;left:-9999px;top:0;"; document.body.appendChild(box);
+      try{
+        const load=src=>new Promise((res,rej)=>{const sc=document.createElement("script");sc.src=src;sc.onload=res;sc.onerror=rej;document.head.appendChild(sc);});
+        if(!window.html2canvas) await load("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
+        if(!window.jspdf) await load("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+        const pdf=new window.jspdf.jsPDF({orientation:"landscape",unit:"mm",format:"a4"});
+        const kids=box.firstChild.children;
+        for(let i=0;i<kids.length;i++){
+          const canvas=await html2canvas(kids[i],{scale:2});
+          if(i>0) pdf.addPage();
+          pdf.addImage(canvas.toDataURL("image/jpeg",0.92),"JPEG",0,0,297,canvas.height*297/canvas.width);
+        }
+        pdf.save("文鼎國三班_全班成績單_"+new Date().toISOString().slice(0,10)+".pdf");
+      }catch(e){ alert("PDF 下載失敗："+e.message); }
+      box.remove();
+    }
+
+    async function downloadSingleStudentPdfFile(studentObj, titleText, fileName) {
+      const exams = studentObj ? (studentObj.exams || []) : [];
+      const pages = exams.length > 0
+        ? exams.map(ex => {
+            const avg = (subjectKeys.reduce((sum, k) => sum + Number(ex.scores[k] || 0), 0) / subjectKeys.length).toFixed(1);
+            return {
+              termTitle: `${studentObj.studentName} — ${ex.term}`,
+              rows: [[
+                "1",
+                studentObj.studentName,
+                ...subjectKeys.map(k => String(ex.scores[k])),
+                avg,
+                `班${ex.classRank} / 校${ex.schoolRank}`
+              ]]
+            };
+          })
+        : [{
+            termTitle: titleText,
+            rows: [["1", studentObj ? studentObj.studentName : "查無資料", ...subjectKeys.map(() => "-"), "-", "-"]]
+          }];
+
+      const pdfBlob = createSingleExamPerPagePdfBlob(pages);
+      await deliverPdfBlob(pdfBlob, fileName);
+    }
+
+    async function exportAllGradesPDF() {
+      try { await downloadClassReportCardPdf(); }
+      catch(e) { alert("PDF 產生失敗：" + e.message); }
+    }
+
+    async function exportSelectedStudentPDF() {
+      try { await exportSelectedStudentPDFInner(); }
+      catch(e) { alert("PDF 產生失敗：" + e.message); }
+    }
+    async function exportSelectedStudentPDFInner() {
+      const selVal = document.getElementById("pdfStudentFilter").value;
+      if (selVal === "ALL") {
+        await downloadClassReportCardPdf();
+        return;
+      }
+      const dateStr = new Date().toISOString().slice(0, 10);
+      await exportScholarshipPDF(selVal);
+    }
+
+    async function printSingleStudentPDF(encodedName) {
+      try { await printSingleStudentPDFInner(encodedName); }
+      catch(e) { alert("PDF 產生失敗：" + e.message); }
+    }
+    async function printSingleStudentPDFInner(encodedName) {
+      const name = decodeURIComponent(encodedName);
+      const dateStr = new Date().toISOString().slice(0, 10);
+      const target = studentGradeStore.find(s => s.studentName === name);
+      await downloadSingleStudentPdfFile(
+        target,
+        `文鼎國三班 — ${name} 段考成績單`,
+        `文鼎國三班_${name}_成績單_${dateStr}.pdf`
+      );
+    }
+
+
+    let VOCAB = [["apple","蘋果"],["book","書"],["school","學校"],["teacher","老師"]];
+    fetch("vocab.json").then(r=>r.json()).then(d=>{ if(Array.isArray(d)&&d.length) VOCAB=d; }).catch(()=>{});
+    let gameScore=0, gameStreak=0, gameRound=0, gameAnswer="";
+    let gameUsed=new Set();
+
+
+    const ELEMENTS=[["H", "氫"], ["He", "氦"], ["Li", "鋰"], ["Be", "鈹"], ["B", "硼"], ["C", "碳"], ["N", "氮"], ["O", "氧"], ["F", "氟"], ["Ne", "氖"], ["Na", "鈉"], ["Mg", "鎂"], ["Al", "鋁"], ["Si", "矽"], ["P", "磷"], ["S", "硫"], ["Cl", "氯"], ["Ar", "氬"], ["K", "鉀"], ["Ca", "鈣"], ["Fe", "鐵"], ["Cu", "銅"], ["Zn", "鋅"], ["Ag", "銀"], ["Au", "金"], ["Hg", "汞"], ["Pb", "鉛"], ["Sn", "錫"], ["I", "碘"], ["Br", "溴"], ["Mn", "錳"], ["Cr", "鉻"], ["Ni", "鎳"], ["Co", "鈷"], ["Ba", "鋇"], ["Sr", "鍶"], ["W", "鎢"], ["Pt", "鉑"], ["U", "鈾"], ["Ti", "鈦"]];
+    let gameMode="vocab";
+    function setGameMode(m){
+      gameMode=m;
+      document.getElementById("gameTitle").textContent = m==="vocab" ? "🔤 英文單字大挑戰" : "🧪 化學元素符號挑戰";
+      document.getElementById("gameWord").textContent="準備好了嗎？";
+      document.getElementById("gameOptions").innerHTML="";
+      loadGameRank();
+    }
+
+    const MONSTERS=[["🟢","小史萊姆"],["🦇","蝙蝠怪"],["🕷️","蜘蛛怪"],["🐺","野狼"],["🧟","殭屍"],["👺","小惡魔"],["🐉","幼龍"],["👹","魔王軍團長"],["🦖","暴龍"],["🐲","巨龍魔王"]];
+    let monsterHp=30, monsterHpMax=30, monsterLevel=1, monsterKills=0;
+    function spawnMonster(){
+      const m=MONSTERS[Math.min(monsterLevel-1,MONSTERS.length-1)];
+      monsterHpMax=30+(monsterLevel-1)*20; monsterHp=monsterHpMax;
+      document.getElementById("monsterEmoji").textContent=m[0];
+      document.getElementById("monsterName").textContent=m[1];
+      document.getElementById("monsterLevel").textContent=monsterLevel;
+      updateMonsterHp();
+    }
+    function updateMonsterHp(){
+      document.getElementById("monsterHp").textContent=Math.max(monsterHp,0);
+      document.getElementById("monsterHpMax").textContent=monsterHpMax;
+      document.getElementById("monsterHpBar").style.width=Math.max(monsterHp/monsterHpMax*100,0)+"%";
+      document.getElementById("monsterKills").textContent=monsterKills;
+    }
+
+    const SHOP=[["🗡️ 木劍",100,5],["⚔️ 鐵劍",300,12],["🛡️ 鐵盾",200,8],["🏹 精靈弓",600,20],["🔮 魔法杖",1000,30],["👑 王者之劍",2000,50]];
+    let hero=JSON.parse(localStorage.getItem("heroState")||'{"level":1,"exp":0,"coins":0,"equip":[]}');
+    function heroAtk(){ return hero.equip.reduce((a,i)=>a+SHOP[i][2],0)+(hero.level-1)*2; }
+    function saveHero(){ localStorage.setItem("heroState",JSON.stringify(hero)); renderHero(); }
+    function renderHero(){
+      const max=hero.level*100;
+      document.getElementById("heroLevel").textContent=hero.level;
+      document.getElementById("heroCoins").textContent=hero.coins;
+      document.getElementById("heroAtk").textContent=heroAtk();
+      document.getElementById("heroExp").textContent=hero.exp;
+      document.getElementById("heroExpMax").textContent=max;
+      document.getElementById("heroExpBar").style.width=Math.min(hero.exp/max*100,100)+"%";
+      document.getElementById("heroEquip").textContent=hero.equip.length?hero.equip.map(i=>SHOP[i][0]).join("、"):"無";
+      document.getElementById("shopBox").innerHTML=SHOP.map((it,i)=>
+        hero.equip.includes(i)
+        ? `<button type="button" class="btn-ghost" disabled>✅ ${it[0]}（攻擊+${it[2]}）</button>`
+        : `<button type="button" class="btn-ghost" onclick="buyEquip(${i})">${it[0]} 🪙${it[1]}（攻擊+${it[2]}）</button>`).join("");
+    }
+    function buyEquip(i){
+      if(hero.coins<SHOP[i][1]){ alert("金幣不夠，打怪賺金幣吧！"); return; }
+      hero.coins-=SHOP[i][1]; hero.equip.push(i); saveHero();
+      alert(`裝備了 ${SHOP[i][0]}，攻擊力提升！`);
+    }
+    function gainHero(exp,coins){
+      hero.exp+=exp; hero.coins+=coins;
+      while(hero.exp>=hero.level*100){ hero.exp-=hero.level*100; hero.level++; alert(`🎉 升級！英雄 Lv.${hero.level}`); }
+      saveHero();
+    }
+    let gameTimer=null, gameTimeLeft=60, gameLives=3, gamePlaying=false;
+    function startVocabGame(){
+      gameScore=0; gameStreak=0; gameRound=0; gameUsed=new Set(); monsterLevel=1; monsterKills=0; spawnMonster(); gameTimeLeft=60; gameLives=3; gamePlaying=true;
+      clearInterval(gameTimer);
+      gameTimer=setInterval(()=>{
+        gameTimeLeft--;
+        document.getElementById("gameTime").textContent=gameTimeLeft;
+        document.getElementById("gameTimeBar").style.width=(gameTimeLeft/60*100)+"%";
+        document.getElementById("gameTimeBar").style.background=gameTimeLeft<=10?"#ef4444":"#22c55e";
+        if(gameTimeLeft<=0) endVocabGame();
+      },1000);
+      nextVocabQuestion();
+    }
+    function endVocabGame(){
+      if(!gamePlaying) return;
+      gamePlaying=false; clearInterval(gameTimer);
+      document.getElementById("gameWord").textContent="⏰ 時間到！";
+      document.getElementById("gameOptions").innerHTML="";
+      document.getElementById("gameMsg").textContent=`最終分數 ${gameScore} 分，打倒 ${monsterKills} 隻怪物`;
+      const name=(document.getElementById("gameName").value||"").trim();
+      if(name && gameScore>0){
+        fetch(GRADE_INBOX_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},
+          body:JSON.stringify({name,exam:(gameMode==="vocab"?"單字遊戲排行榜":"化學遊戲排行榜"),subjects:"",total:gameScore,rank:"",note:""})});
+        setTimeout(loadGameRank,1500);
+      }
+    }
+    async function loadGameRank(){
+      const el=document.getElementById("gameRankList"); if(!el) return;
+      try{
+        const res=await fetch(GRADE_INBOX_URL+"?t="+Date.now());
+        const rows=await res.json();
+        const now=new Date(); const day=now.getDay();
+        const sunday=new Date(now); sunday.setDate(now.getDate()+(day===0?0:7-day)); sunday.setHours(22,0,0,0);
+        const weekStart=new Date(sunday); weekStart.setDate(sunday.getDate()-7);
+        const best={};
+        rows.filter(r=>r[2]===(gameMode==="vocab"?"單字遊戲排行榜":"化學遊戲排行榜")).forEach(r=>{
+          const t=new Date(r[0]);
+          if(t>weekStart && t<=sunday && (!best[r[1]]||Number(r[4])>best[r[1]].score)) best[r[1]]={score:Number(r[4]),time:t};
+        });
+        const arr=Object.entries(best).sort((a,b)=>b[1].score-a[1].score).slice(0,10);
+        const medals=["🥇","🥈","🥉"];
+        const fmt=d=>`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+        el.innerHTML=`<div style="font-size:12px;color:#b45309;margin-bottom:6px;">🏆 每週榜一挑戰賽：週日 22:00 止，最高分拿獎品！（本週統計至 ${fmt(sunday)}）</div>`+(arr.length?arr.map((x,i)=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eee;"><span>${medals[i]||(i+1)+"."} ${x[0]} <span style="font-size:11px;color:#888;">${fmt(x[1].time)}</span></span><b>${x[1].score} 分</b></div>`).join(""):"還沒有人上榜，快來挑戰！");
+      }catch(e){ el.textContent="排行榜讀取失敗"; }
+    }
+
+    function nextVocabQuestion(){
+      gameRound++;
+      if(gameMode==="chem"){
+        let idx; do{ idx=Math.floor(Math.random()*ELEMENTS.length); }while(gameUsed.has("c"+idx)&&gameUsed.size<ELEMENTS.length);
+        gameUsed.add("c"+idx);
+        const [sym,name]=ELEMENTS[idx]; gameAnswer=name;
+        const opts=new Set([name]);
+        while(opts.size<4) opts.add(ELEMENTS[Math.floor(Math.random()*ELEMENTS.length)][1]);
+        const arr=[...opts].sort(()=>Math.random()-0.5);
+        document.getElementById("gameWord").textContent=sym;
+        document.getElementById("gameScore").textContent=gameScore;
+        document.getElementById("gameStreak").textContent=gameStreak;
+        document.getElementById("gameLives").textContent="❤️".repeat(Math.max(gameLives,0))||"💔";
+        document.getElementById("gameMsg").textContent="這是什麼元素？";
+        document.getElementById("gameOptions").innerHTML=arr.map(o=>`<button type="button" class="btn-ghost" style="padding:14px;font-size:18px;" onclick="answerVocab(this,'${o}')">${o}</button>`).join("");
+        return;
+      }
+      if(gameMode==="math"){
+        const a=Math.floor(Math.random()*90)+10, b=Math.floor(Math.random()*90)+10;
+        const ops=["+","-","×"]; const op=ops[Math.floor(Math.random()*3)];
+        const ans=op==="+"?a+b:op==="-"?a-b:a*b;
+        gameAnswer=String(ans);
+        const opts=new Set([gameAnswer]);
+        while(opts.size<4) opts.add(String(ans+[1,-1,2,-2,10,-10,5,-5][Math.floor(Math.random()*8)]));
+        const arr=[...opts].sort(()=>Math.random()-0.5);
+        document.getElementById("gameWord").textContent=`${a} ${op} ${b} = ?`;
+        document.getElementById("gameScore").textContent=gameScore;
+        document.getElementById("gameStreak").textContent=gameStreak;
+        document.getElementById("gameLives").textContent="❤️".repeat(Math.max(gameLives,0))||"💔";
+        document.getElementById("gameMsg").textContent="";
+        document.getElementById("gameOptions").innerHTML=arr.map(o=>`<button type="button" class="btn-ghost" style="padding:14px;font-size:18px;" onclick="answerVocab(this,'${o}')">${o}</button>`).join("");
+        return;
+      }
+      let idx; do{ idx=Math.floor(Math.random()*VOCAB.length); }while(gameUsed.has("v"+idx)&&gameUsed.size<VOCAB.length);
+      gameUsed.add("v"+idx);
+      const [word,mean]=VOCAB[idx]; gameAnswer=mean;
+      const opts=new Set([mean]);
+      while(opts.size<4) opts.add(VOCAB[Math.floor(Math.random()*VOCAB.length)][1]);
+      const arr=[...opts].sort(()=>Math.random()-0.5);
+      document.getElementById("gameWord").textContent=word;
+      document.getElementById("gameScore").textContent=gameScore;
+      document.getElementById("gameStreak").textContent=gameStreak;
+document.getElementById("gameLives").textContent="❤️".repeat(Math.max(gameLives,0))||"💔";
+      document.getElementById("gameMsg").textContent="";
+      document.getElementById("gameOptions").innerHTML=arr.map(o=>`<button type="button" class="btn-ghost" style="padding:14px;font-size:16px;" onclick="answerVocab(this,'${o}')">${o}</button>`).join("");
+    }
+    function answerVocab(btn,choice){
+      if(choice===gameAnswer){
+        gameStreak++; const pts=10+Math.min(gameStreak-1,5)*2; gameScore+=pts;
+        btn.style.background="#dcfce7";
+        monsterHp-=(pts+heroAtk()); gainHero(5,2); updateMonsterHp();
+        const em=document.getElementById("monsterEmoji");
+        em.style.transform="scale(1.25) rotate(-6deg)"; setTimeout(()=>em.style.transform="",200);
+        if(monsterHp<=0){ monsterKills++; monsterLevel++; gameScore+=50; gainHero(20,30+(monsterLevel*10)); spawnMonster();
+          document.getElementById("gameMsg").textContent=`💥 打倒怪物！+50 分，下一隻 Lv.${monsterLevel}`;
+        }else{
+          document.getElementById("gameMsg").textContent=`⚔️ 攻擊命中！怪物 -${pts} HP（+${pts} 分）`;
+        }
+        setTimeout(nextVocabQuestion,700);
+      }else{
+        gameStreak=0; gameLives--; btn.style.background="#fee2e2";
+        document.getElementById("gameLives").textContent="❤️".repeat(Math.max(gameLives,0))||"💔";
+        if(gameLives<=0){ document.getElementById("gameMsg").textContent="💔 生命用完了！"; setTimeout(endVocabGame,800); return; }
+        document.getElementById("gameMsg").textContent=`❌ 答錯了，正確答案是「${gameAnswer}」`;
+        document.getElementById("gameStreak").textContent=0;
+        setTimeout(nextVocabQuestion,1400);
+      }
+    }
+
+    // 初始化
+    loadAllDataFromStorage();
+    loadFromGitHub();
+    setInterval(() => { if (!localEdited) loadFromGitHub(); }, 5000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && !localEdited) loadFromGitHub(); });
+    renderHomeConfig();
+    renderScheduleList();
+    renderDutyList();
+    renderScholarshipPolicy();
+    renderClassRules();
+    renderTermSelect();
+    renderTermOptionsEditor();
+    renderQuickChecks();
+    renderScoreInputs();
+    renderStorageQuotaIndicator();
+    recalculateAllRecords();
+    renderTeacherGradeOverview();
+  </script>
+  <script>
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").then(r=>r.update());
+      let refreshing=false;
+      navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!refreshing){refreshing=true;location.reload();} });
+
+    function dinnerToday(){ return new Date().toISOString().slice(0,10); }
+    function renderDinner(){
+      const today=dinnerToday();
+      document.getElementById("dinnerDateTag").textContent=today;
+      const orders=dinnerData.orders[today]||{};
+      const ordered=Object.keys(orders).filter(n=>orders[n].ordered);
+      const picked=ordered.filter(n=>orders[n].picked);
+      document.getElementById("dinnerSummary").innerHTML=`今日訂餐 <b>${ordered.length}</b> 份｜已領餐 <b>${picked.length}</b> 人｜每餐 $${dinnerData.price}`;
+      document.getElementById("dinnerList").innerHTML=studentRoster.map(st=>{
+        const o=orders[st.name]||{};
+        const bal=dinnerData.balances[st.name]||0;
+        return `<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #eee;">
+          <span>${st.name} <span style="font-size:12px;color:${bal<100?"#dc2626":"#888"};">餘額 $${bal}${bal<100?" ⚠️不足100":""}</span></span>
+          <span style="display:flex;gap:6px;">
+            
+            
+          </span></div>`;
+      }).join("");
+      const sel=document.getElementById("dinnerStudentSelect");
+      if(sel) sel.innerHTML=studentRoster.map(st=>`<option>${st.name}</option>`).join("");
+      const bl=document.getElementById("dinnerBalanceList");
+      if(bl) bl.innerHTML=studentRoster.map(st=>{
+        const bal=dinnerData.balances[st.name]||0;
+        const hist=dinnerData.history.filter(h=>h.name===st.name).slice(-5).map(h=>`${h.date} ${h.type} $${h.amt}`).join("｜");
+        return `<div style="font-size:13px;padding:4px 0;border-bottom:1px solid #eee;">${st.name}：結餘 <b style="color:${bal<100?"#dc2626":"#16a34a"};">$${bal}</b>${bal<100?" ⚠️請通知家長儲值":""}<br><span style="color:#888;font-size:12px;">${hist||"無紀錄"}</span></div>`;
+      }).join("");
+    }
+    function dinnerOrder(name){
+      const today=dinnerToday();
+      if(!dinnerData.orders[today]) dinnerData.orders[today]={};
+      const o=dinnerData.orders[today][name]||{};
+      if(o.ordered){ delete dinnerData.orders[today][name]; dinnerData.balances[name]=(dinnerData.balances[name]||0)+dinnerData.price; dinnerData.history.push({date:today,name,type:"取消訂餐退費",amt:dinnerData.price}); }
+      else { dinnerData.orders[today][name]={ordered:true,picked:false}; dinnerData.balances[name]=(dinnerData.balances[name]||0)-dinnerData.price; dinnerData.history.push({date:today,name,type:"晚餐扣款",amt:-dinnerData.price}); }
+      renderDinner(); saveAllDataToStorage(false);
+    }
+    function dinnerPick(name){
+      const today=dinnerToday();
+      const o=(dinnerData.orders[today]||{})[name]; if(!o) return;
+      o.picked=!o.picked; renderDinner(); saveAllDataToStorage(false);
+    }
+    function dinnerTopup(){
+      const name=document.getElementById("dinnerStudentSelect").value;
+      const amt=Number(document.getElementById("dinnerTopupAmt").value)||0;
+      if(!name||amt<=0){alert("請選學生並輸入儲值金額");return;}
+      dinnerData.balances[name]=(dinnerData.balances[name]||0)+amt;
+      dinnerData.history.push({date:dinnerToday(),name,type:"儲值",amt});
+      renderDinner(); saveAllDataToStorage(false); alert(name+" 儲值 $"+amt+"，結餘 $"+dinnerData.balances[name]);
+    }
+    function dinnerSetPrice(){
+      const amt=Number(document.getElementById("dinnerPriceInput").value)||0;
+      if(amt<=0){alert("請輸入餐價");return;}
+      dinnerData.price=amt; renderDinner(); saveAllDataToStorage(false);
+    }
+  </script>
+<script>if(!localStorage.getItem("grade9_class_clean_v1")){Object.keys(localStorage).forEach(k=>{if(k.includes("wendeng")||k.includes("g7")||k.includes("class"))localStorage.removeItem(k)});localStorage.setItem("grade9_class_clean_v1","1");location.reload();}</script></body>
+</html>
