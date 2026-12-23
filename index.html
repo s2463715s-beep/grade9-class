@@ -1769,6 +1769,8 @@
     const GRADE_INBOX_URL = "https://script.google.com/macros/s/AKfycbwj91S2AbJR6LB2ksm3tWtM2wD1FWUKKxKmPp5YPeOSGKybeSkzl8dm7CJysT5gYtDlhw/exec";
     let ghDataSha = null;
     let localEdited = false;
+    let pendingCloudSave = false; // 雲端寫入進行中，期間不被自動同步舊資料覆蓋
+    let localSavedAtTs = 0;
     // 未儲存編輯保護：使用者動過的欄位，自動同步重畫後還原，避免下拉/輸入被洗掉
     const dirtyFieldIds = new Set();
     const mockDraft = {}; // examId -> {學生姓名:{科目:等級}} 未按儲存前的暫存選擇
@@ -1814,7 +1816,9 @@
           if (!res.ok) return;
           data = await res.json();
         }
-        if (data && Object.keys(data).length && !localEdited) {
+        const cloudTs = Number(data && data.savedAtTs) || 0;
+        if (data && Object.keys(data).length && !pendingCloudSave && (!localEdited || cloudTs > localSavedAtTs)) {
+          localEdited = false; if (cloudTs) localSavedAtTs = cloudTs;
           if (data.homeConfig) homeConfig = {...homeConfig, ...data.homeConfig};
           if (Array.isArray(data.scheduleData)) scheduleData = data.scheduleData;
           if (Array.isArray(data.dutyRecords)) dutyRecords = data.dutyRecords.map(d => ({...d, remaining: Number(d.remaining) || 0, logs: Array.isArray(d.logs) ? d.logs : []}));
@@ -1827,7 +1831,7 @@
           if (data.mockExamStore && Array.isArray(data.mockExamStore.exams) && Array.isArray(data.mockExamStore.records)) mockExamStore = data.mockExamStore;
           if (Array.isArray(data.confirmedDutyInbox)) confirmedDutyInbox = [...new Set([...confirmedDutyInbox, ...data.confirmedDutyInbox])];
           const dirtySnap=snapshotDirtyFields();
-          renderHomeConfig(); renderScheduleList(); renderDutyList(); renderClassRules(); renderStudentRoster(); renderScholarshipPolicy(); renderMockAll();
+          renderHomeConfig(); renderScheduleList(); renderDutyList(); renderClassRules(); renderStudentRoster(); renderScholarshipPolicy(); renderMockAll(); recalculateAllRecords(); renderTeacherGradeOverview();
           restoreDirtyFields(dirtySnap);
           const el=document.getElementById("saveStatusSub"); if(el) el.textContent="已從 GitHub 同步";
         }
@@ -1836,29 +1840,41 @@
     let ghSaveTimer = null;
     function saveToGitHub(payload) {
       const token = localStorage.getItem("ghSyncToken");
-      if (!token || !isTeacherMode) return;
+      if (!token || !isTeacherMode) return Promise.resolve(false);
+      pendingCloudSave = true;
       clearTimeout(ghSaveTimer);
-      ghSaveTimer = setTimeout(async () => {
-        try {
-          if (!ghDataSha) {
-            const cur = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/data.json`, {headers:{Accept:"application/vnd.github+json"}});
+      return new Promise(resolve => {
+        ghSaveTimer = setTimeout(async () => {
+          try {
+            // 寫入前先確認雲端版本，避免用舊 sha/舊資料整份覆蓋別台裝置的新修改
+            const cur = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/data.json?t=${Date.now()}`, {headers:{Accept:"application/vnd.github+json", Authorization:"Bearer "+token}, cache:"no-store"});
             if (cur.ok) ghDataSha = (await cur.json()).sha;
+            const body = {message:"班級資料同步", content:btoa(unescape(encodeURIComponent(JSON.stringify(payload))))};
+            if (ghDataSha) body.sha = ghDataSha;
+            const res = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/data.json`, {
+              method:"PUT",
+              headers:{Accept:"application/vnd.github+json", Authorization:"Bearer "+token, "Content-Type":"application/json"},
+              body: JSON.stringify(body)
+            });
+            if (res.ok) {
+              const d = await res.json(); ghDataSha = d.content.sha;
+              pendingCloudSave = false; localEdited = false;
+              const el=document.getElementById("saveStatusSub"); if(el) el.textContent="已同步到 GitHub";
+              resolve(true);
+            } else {
+              console.warn("GitHub 同步失敗", res.status);
+              pendingCloudSave = false; // localEdited 保持 true，自動同步不會用舊雲端蓋掉本機修改
+              const el=document.getElementById("saveStatusSub"); if(el) el.textContent="⚠️ 雲端同步失敗，本機修改保留";
+              resolve(false);
+            }
+          } catch(e) {
+            console.warn("GitHub 同步失敗", e);
+            pendingCloudSave = false;
+            const el=document.getElementById("saveStatusSub"); if(el) el.textContent="⚠️ 雲端同步失敗，本機修改保留";
+            resolve(false);
           }
-          const body = {message:"班級資料同步", content:btoa(unescape(encodeURIComponent(JSON.stringify(payload))))};
-          if (ghDataSha) body.sha = ghDataSha;
-          const res = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/data.json`, {
-            method:"PUT",
-            headers:{Accept:"application/vnd.github+json", Authorization:"Bearer "+token, "Content-Type":"application/json"},
-            body: JSON.stringify(body)
-          });
-          if (res.status === 409 || res.status === 422) {
-            const cur = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/data.json`, {headers:{Accept:"application/vnd.github+json"}});
-            if (cur.ok) { ghDataSha = (await cur.json()).sha; saveToGitHub(payload); }
-          } else if (res.ok) { const d = await res.json(); ghDataSha = d.content.sha;
-            const el=document.getElementById("saveStatusSub"); if(el) el.textContent="已同步到 GitHub";
-          } else console.warn("GitHub 同步失敗", res.status);
-        } catch(e) { console.warn("GitHub 同步失敗", e); }
-      }, 300);
+        }, 300);
+      });
     }
     async function loadGradeInbox() {
       const el = document.getElementById("gradeInboxList");
@@ -2010,6 +2026,7 @@
       dirtyFieldIds.clear();
       const payload = {
         savedAt: new Date().toLocaleString("zh-TW"),
+        savedAtTs: Date.now(),
         homeConfig,
         scheduleData,
         dutyRecords,
@@ -2025,14 +2042,17 @@
       };
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-        saveToGitHub(payload);
+        localSavedAtTs = payload.savedAtTs;
+        const syncPromise = saveToGitHub(payload);
         document.getElementById("saveStatusSub").textContent = `已存檔（${payload.savedAt.slice(-8)}）`;
         if (showToast) {
           alert(localStorage.getItem("ghSyncToken") ? `已存檔並同步到 GitHub！\n存檔時間：${payload.savedAt}` : `已存檔（尚未設定 GitHub 同步，請點「設定 GitHub 同步」）\n存檔時間：${payload.savedAt}`);
         }
       } catch (err) {
         alert("儲存空間不足或瀏覽器封鎖本機儲存，建議降低證明照片數量或匯出備份檔。");
+        return Promise.resolve(false);
       }
+      return syncPromise;
     }
 
     function loadAllDataFromStorage() {
@@ -3962,6 +3982,7 @@
         }
         scores[key] = val;
       }
+      fillSocialFromCivics(scores); // 只有公民＝三科一起考，歷史/地理補同分
 
       const classRankRaw = document.getElementById("classRank").value.trim();
       const schoolRankRaw = document.getElementById("schoolRank").value.trim();
@@ -4061,8 +4082,9 @@
       renderResultBox(studentName, newExamRecord, prevExam, settlement, consentPublic);
       recalculateAllRecords();
       renderTeacherGradeOverview();
-      saveAllDataToStorage(false);
-      alert(`✅ 已儲存「${studentName} - ${term}」成績修改，彙整與 PDF 已更新。`);
+      const synced = await saveAllDataToStorage(false);
+      renderTeacherGradeOverview();
+      alert(synced ? `✅ 已儲存「${studentName} - ${term}」成績修改並同步雲端，彙整與 PDF 已更新。` : `⚠️「${studentName} - ${term}」已存在這支裝置，但雲端同步未完成（可能未登入導師模式或同步鑰匙失效），重新整理前請先確認同步狀態。`);
     }
 
     function renderResultBox(studentName, exam, prevExam, settlement, consentPublic) {
@@ -5005,8 +5027,8 @@ document.getElementById("gameLives").textContent="❤️".repeat(Math.max(gameLi
     // 初始化
     loadAllDataFromStorage();
     loadFromGitHub();
-    setInterval(() => { if (!localEdited) loadFromGitHub(); }, 5000);
-    document.addEventListener("visibilitychange", () => { if (!document.hidden && !localEdited) loadFromGitHub(); });
+    setInterval(() => { loadFromGitHub(); }, 5000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) loadFromGitHub(); });
     renderHomeConfig();
     renderScheduleList();
     renderDutyList();
