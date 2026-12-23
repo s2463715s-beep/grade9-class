@@ -1373,12 +1373,12 @@
 
       <div class="card">
         <div class="section-title">🎯 模擬考等級匯入 <span class="tag green">與段考分開計算</span></div>
-        <p style="font-size:13px;color:var(--muted);line-height:1.7;">欄位順序：姓名、模擬考名稱、國文、英文、數學、自然、公民、歷史、地理。等級填 A++、A+、A、B++、B+、B、C，沒考留空白。模擬考名稱例：第1次模擬考。只算有補習的科目（依學生名單補習科目），建議先匯入名單。</p>
+        <p style="font-size:13px;color:var(--muted);line-height:1.7;">欄位順序：姓名、模擬考名稱、國文、英文、數學、自然、社會（模考社會一科，不分公民/歷史/地理）。等級填 A++、A+、A、B++、B+、B、C，沒考留空白。模擬考名稱例：第1次模擬考。只算有補習的科目（依學生名單補習科目），建議先匯入名單。</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;">
           <button type="button" class="btn-ghost" onclick="downloadImportTemplate('mock')">⬇️ 下載模擬考範本 CSV</button>
           <label class="btn-ghost" style="cursor:pointer;">📂 上傳 CSV<input type="file" accept=".csv,.txt,text/csv" style="display:none;" onchange="readImportFile(this,'mock')" /></label>
         </div>
-        <textarea id="importMockText" rows="6" placeholder="或把 Excel 模擬考等級整片複製貼在這裡（姓名 模擬考名稱 國文 英文 數學 自然 公民 歷史 地理）" style="width:100%;box-sizing:border-box;"></textarea>
+        <textarea id="importMockText" rows="6" placeholder="或把 Excel 模擬考等級整片複製貼在這裡（姓名 模擬考名稱 國文 英文 數學 自然 社會）" style="width:100%;box-sizing:border-box;"></textarea>
         <div style="margin:8px 0;font-size:13px;line-height:2;">
           姓名對不到名單時：
           <label><input type="radio" name="importMockUnknown" value="skip" checked /> 略過並列出警告</label>
@@ -2206,7 +2206,7 @@
       const csv=kind==="roster"
         ?"姓名,學校,班級,補習科目\n王小明,黎明國中,101,\"英1K、數A、自\"\n陳小華,惠文國中,102,\"數B、自\"\n"
         :kind==="mock"
-        ?"姓名,模擬考名稱,國文,英文,數學,自然,公民,歷史,地理\n王小明,第1次模擬考,B+,A,B++,B,A,,\n王小明,第2次模擬考,A,A+,A,B++,A+,,\n"
+        ?"姓名,模擬考名稱,國文,英文,數學,自然,社會\n王小明,第1次模擬考,B+,A,B++,B,A\n王小明,第2次模擬考,A,A+,A,B++,A+\n"
         :"姓名,考試名稱,國文,英文,數學,自然,公民,歷史,地理,班排,校排,補習科目\n王小明,115學年 第1學期 第1次段考,85,90,78,82,88,80,86,5,60,\"英、數、自\"\n王小明,115學年 第1學期 第2次段考,88,92,84,85,90,83,87,3,42,\"英、數、自\"\n";
       const a=document.createElement("a");
       a.href=URL.createObjectURL(new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"}));
@@ -2337,7 +2337,7 @@
     }
 
     // ===== 模擬考成績（與段考分開計算）=====
-    const MOCK_SUBJECTS = [["chinese","國文"],["english","英文"],["math","數學"],["science","自然"],["civics","公民"],["history","歷史"],["geography","地理"]];
+    const MOCK_SUBJECTS = [["chinese","國文"],["english","英文"],["math","數學"],["science","自然"],["social","社會"]]; // 模考5科，社會不分公/歷/地
     const MOCK_LEVELS = ["C","B","B+","B++","A","A+","A++"]; // 由低到高，index 即等級序
     const MOCK_LEVEL_BONUS = {"A":100,"A+":200,"A++":300};
     function mockProgressBonus(diff){ return diff>=4?400:diff===3?200:diff===2?100:0; }
@@ -2349,8 +2349,20 @@
       const roster=studentRoster.find(s=>s.name===studentName);
       if(!roster) return [];
       const keys=enrolledFromSubjectsText(roster.subjects||"");
-      if(String(roster.subjects||"").includes("社會")) ["civics","history","geography"].forEach(k=>{if(!keys.includes(k))keys.push(k);});
+      // 模考社會一科：名單寫「社會」「社」或公/歷/地任一，都算有補社會
+      if(/社/.test(String(roster.subjects||""))||["civics","history","geography"].some(k=>keys.includes(k))){
+        if(!keys.includes("social"))keys.push("social");
+      }
       return keys;
+    }
+    // 舊資料遷移：社會沒填但有舊公/歷/地等級時，取三者最高當社會，不默默丟掉
+    function mockLevelOf(levels,key){
+      levels=levels||{};
+      const v=normalizeMockLevel(levels[key]);
+      if(v||key!=="social")return v;
+      const olds=["civics","history","geography"].map(k=>normalizeMockLevel(levels[k])).filter(Boolean);
+      if(!olds.length)return "";
+      return olds.sort((a,b)=>MOCK_LEVELS.indexOf(b)-MOCK_LEVELS.indexOf(a))[0];
     }
     function mockRecord(studentName,examId){
       return mockExamStore.records.find(r=>r.studentName===studentName&&r.examId===examId)||null;
@@ -2363,8 +2375,8 @@
       const prevExam=examIdx>0?mockExamStore.exams[examIdx-1]:null;
       const prevRec=prevExam?mockRecord(studentName,prevExam.id):null;
       const subjects=MOCK_SUBJECTS.map(([key,label])=>{
-        const level=rec?normalizeMockLevel((rec.levels||{})[key]):"";
-        const prevLevel=prevRec?normalizeMockLevel((prevRec.levels||{})[key]):"";
+        const level=rec?mockLevelOf(rec.levels,key):"";
+        const prevLevel=prevRec?mockLevelOf(prevRec.levels,key):"";
         const isEnrolled=enrolled.includes(key);
         let levelBonus=0,progressBonus=0,diff=null;
         if(level&&isEnrolled){
@@ -2457,14 +2469,14 @@
       if(!names.length){box.innerHTML='<p style="color:var(--muted);font-size:13px;">尚無學生名單，請先到「名單」建檔或「匯入」頁匯入名單，再回來填等級。</p>';saveBtn.style.display="none";return;}
       const levelOpts=cur=>`<option value="">-</option>`+[...MOCK_LEVELS].reverse().map(l=>`<option value="${l}"${l===cur?" selected":""}>${l}</option>`).join("");
       box.innerHTML=`<p style="font-size:12.5px;color:var(--muted);">空白＝沒考。★＝有補習（才算獎金）。全部填好按下方「儲存等級並同步」。</p>
-        <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:13px;min-width:680px;text-align:center;">
+        <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:13px;min-width:560px;text-align:center;">
         <tr><th style="padding:6px;border:1px solid var(--border);background:#f8fafc;white-space:nowrap;">姓名</th>${MOCK_SUBJECTS.map(([,label])=>`<th style="padding:6px;border:1px solid var(--border);background:#f8fafc;">${label}</th>`).join("")}</tr>
         ${names.map(name=>{
           const rec=mockRecord(name,examId);
           const enrolled=mockEnrolledKeys(name);
           return `<tr><td style="padding:6px;border:1px solid var(--border);white-space:nowrap;text-align:left;"><strong>${escHtml(name)}</strong></td>${MOCK_SUBJECTS.map(([key,label])=>{
             const draftVal=(mockDraft[examId]&&mockDraft[examId][name])?mockDraft[examId][name][key]:undefined;
-            const cur=draftVal!==undefined?normalizeMockLevel(draftVal):(rec?normalizeMockLevel((rec.levels||{})[key]):"");
+            const cur=draftVal!==undefined?normalizeMockLevel(draftVal):(rec?mockLevelOf(rec.levels,key):"");
             const star=enrolled.includes(key)?'<span style="color:#d97706;font-weight:700;">★</span>':"";
             return `<td style="padding:4px;border:1px solid var(--border);">${star}<select data-mock-student="${escHtml(name)}" data-mock-subject="${key}" style="width:74px;padding:5px 2px;">${levelOpts(cur)}</select></td>`;
           }).join("")}</tr>`;
@@ -2529,11 +2541,11 @@
       const box=document.getElementById("importMockPreview");
       document.getElementById("importMockResult").textContent="";
       if(!rows.length){box.innerHTML='<p style="color:#dc2626;">沒有資料，請先上傳 CSV 或貼上 Excel 內容。</p>';return;}
-      const aliases={name:["姓名"],term:["模擬考名稱","模擬考","考試名稱","考試"]};
-      MOCK_SUBJECTS.forEach(([k,label])=>aliases[k]=[label]);
+      const aliases={name:["姓名"],term:["模擬考名稱","模擬考","考試名稱","考試"],civics:["公民"],history:["歷史"],geography:["地理"]};
+      MOCK_SUBJECTS.forEach(([k,label])=>aliases[k]=k==="social"?["社會","社"]:[label]);
       const map=importHeaderMap(rows[0],aliases);
       const dataRows=map?rows.slice(1):rows;
-      const idx=map||{name:0,term:1,chinese:2,english:3,math:4,science:5,civics:6,history:7,geography:8};
+      const idx=map||{name:0,term:1,chinese:2,english:3,math:4,science:5,social:6};
       const rosterNames=new Set(studentRoster.map(s=>s.name));
       const parsed=[];const problems=[];const unknown=new Set();const newExams=new Set();
       dataRows.forEach((r,i)=>{
@@ -2543,6 +2555,9 @@
         MOCK_SUBJECTS.forEach(([k,label])=>{const raw=idx[k]!=null?(r[idx[k]]||"").trim():"";
           if(raw==="")return;const lv=normalizeMockLevel(raw);
           if(!lv)bad=`${label}「${raw}」不是有效等級`;else levels[k]=lv;});
+        // 舊格式公/歷/地欄：社會沒填時取三者最高當社會
+        if(!levels.social){const olds=["civics","history","geography"].map(k=>idx[k]!=null?normalizeMockLevel(r[idx[k]]):"").filter(Boolean);
+          if(olds.length)levels.social=olds.sort((a,b)=>MOCK_LEVELS.indexOf(b)-MOCK_LEVELS.indexOf(a))[0];}
         if(bad){problems.push(`第 ${i+1} 列「${name}」${bad}，已略過`);return;}
         if(!Object.keys(levels).length){problems.push(`第 ${i+1} 列「${name}」沒有任何等級，已略過`);return;}
         if(!rosterNames.has(name))unknown.add(name);
