@@ -3351,7 +3351,7 @@
           <ul>
             <li>單科第 1 名（達 95 分以上）：<strong>$300</strong></li>
             <li>單科第 2 名（達 95 分以上）：<strong>$200</strong></li>
-            <li>單科第 3 名（達 90 分以上）：<strong>$100</strong></li>
+            <li>單科第 3 名（達 90 分以上）：<strong>$100</strong>（第 1、2 名未達 95 分但達 90 分者，降給 $100）</li>
           </ul>
         </div>
         <div class="rule-box good">
@@ -3814,9 +3814,10 @@
           if (curr === null) return;
           const rank = 1 + peers.filter(x=>x.score>curr).length; // 同分同名次，不依匯入順序
           let amt=0;
+          // 名次獎金受分數門檻限制時降級給獎：90~94分的前三名給第3名獎金$100，不直接歸零
           if(rank===1 && curr>=95) amt=300;
           else if(rank===2 && curr>=95) amt=200;
-          else if(rank===3 && curr>=90) amt=100;
+          else if(rank<=3 && curr>=90) amt=100;
           if(amt>0){ totalReward+=amt; details.push(`${u.name} 龍虎榜第 ${rank} 名（${fmtScore(curr)}分）：+$${amt}`); }
         });
       }
