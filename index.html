@@ -2483,7 +2483,7 @@
             <strong style="flex:1;min-width:140px;">${i+1}. ${escHtml(ex.name)}</strong>
             <span style="color:var(--muted);font-size:12.5px;">已填 ${cnt} 人</span>
             <button type="button" class="btn-ghost" onclick="renameMockExam('${ex.id}')">改名</button>
-            <button type="button" class="btn-ghost" onclick="deleteMockExam('${ex.id}')">刪除</button>
+            <button type="button" class="btn-ghost" style="color:#dc2626;" onclick="deleteMockExam('${ex.id}')">🗑 刪除這次模考</button>
           </div>`;}).join("");
         sel.innerHTML=mockExamStore.exams.map(ex=>`<option value="${ex.id}">${escHtml(ex.name)}</option>`).join("");
         if(mockExamStore.exams.some(ex=>ex.id===cur)) sel.value=cur;
@@ -2584,14 +2584,29 @@
       ex.name=t;renderMockAll();saveAllDataToStorage(false);
     }
     function deleteMockExam(id){
-      if(!isTeacherMode)return;
+      if(!isTeacherMode){alert("僅導師模式可刪除。");return;}
       const ex=mockExamStore.exams.find(e=>e.id===id);if(!ex)return;
       const cnt=mockExamStore.records.filter(r=>r.examId===id).length;
-      if(!confirm(`確定刪除「${ex.name}」嗎？已填的 ${cnt} 人等級會一起刪除，進步獎金也會重新計算。`))return;
+      if(!confirm(`確定刪除「${ex.name}」嗎？\n\n會刪掉這次全部 ${cnt} 位學生的等級與班排／校排，之後的進退步與欠扣累積也會重新計算，刪掉無法復原。`))return;
+      const typed=prompt(`防誤刪：請輸入模擬考名稱「${ex.name}」確認刪除：`,"");
+      if(typed===null)return;
+      if(typed.trim()!==ex.name){alert("輸入名稱不符，已取消刪除。");return;}
       mockExamStore.exams=mockExamStore.exams.filter(e=>e.id!==id);
       mockExamStore.records=mockExamStore.records.filter(r=>r.examId!==id);
       delete mockDraft[id];
       renderMockAll();saveAllDataToStorage(false);
+      alert(`已刪除「${ex.name}」並同步雲端，彙整已重算。`);
+    }
+    function deleteMockRecord(examId,studentName){
+      if(!isTeacherMode){alert("僅導師模式可刪除。");return;}
+      const ex=mockExamStore.exams.find(e=>e.id===examId);if(!ex)return;
+      const idx=mockExamStore.records.findIndex(r=>r.studentName===studentName&&r.examId===examId);
+      if(idx<0){alert("找不到這位學生的這次模考紀錄。");return;}
+      if(!confirm(`確定刪除「${studentName}」的「${ex.name}」紀錄嗎？\n\n這位學生這次的等級與班排／校排會被刪掉，進退步與欠扣累積會重新計算，刪掉無法復原。`))return;
+      mockExamStore.records.splice(idx,1);
+      if(mockDraft[examId])delete mockDraft[examId][studentName];
+      renderMockAll();saveAllDataToStorage(false);
+      alert(`已刪除「${studentName}」的「${ex.name}」紀錄並同步雲端，彙整已重算。`);
     }
     function renderMockEntry(){
       const box=document.getElementById("mockEntryBox");
@@ -2702,11 +2717,11 @@
               r.schoolRank?`校排第 ${r.schoolRank} 名${r.schoolRankBonus?`：+$${r.schoolRankBonus}`:"（無排名獎）"}`:"校排 -"
             ]).concat([`當次小計 $${r.subtotal}${r.prevCarry?`－上次欠扣 $${-r.prevCarry}`:""}＝<b>實領 $${r.pay}</b>${r.carry?`（欠扣 $${-r.carry} 累積下次）`:""}`,
               `<span style="color:#0369a1;">歷次領獎：${mockSettlementHistory(r.studentName).filter(h=>h.hasRecord).map(h=>`${escHtml(h.examName)} 小計$${h.subtotal} 實領$${h.pay}${h.carry?`（欠扣$${-h.carry}累積下次）`:""}`).join("｜")}</span>`
-            ]).join("<br/>")}${(()=>{const _rec=mockRecord(r.studentName,ex.id);return _rec&&_rec.proofUrl?`<br/><a href="${_rec.proofUrl}" target="_blank">📷 查看</a>`:"";})()}<br/><button type="button" class="btn-ghost" style="margin-top:6px;" onclick="editMockStudent('${ex.id}','${escHtml(r.studentName).replace(/'/g,"\\'")}')">✏️ 修改這位學生的等級／排名</button></div>
+            ]).join("<br/>")}${(()=>{const _rec=mockRecord(r.studentName,ex.id);return _rec&&_rec.proofUrl?`<br/><a href="${_rec.proofUrl}" target="_blank">📷 查看</a>`:"";})()}<br/><button type="button" class="btn-ghost" style="margin-top:6px;" onclick="editMockStudent('${ex.id}','${escHtml(r.studentName).replace(/'/g,"\\'")}')">✏️ 修改這位學生的等級／排名</button> <button type="button" class="btn-ghost" style="margin-top:6px;color:#dc2626;" onclick="deleteMockRecord('${ex.id}','${escHtml(r.studentName).replace(/'/g,"\\'")}')">🗑 刪除這位學生的這次模考紀錄</button></div>
           </details>`).join(""):'<p style="color:var(--muted);font-size:13px;">尚未填等級。</p>';
         return `<details data-mock-exam="${ex.id}"${openExams.has(ex.id)?" open":""} style="border:1px solid #bbf7d0;border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#f0fdf4;">
           <summary style="cursor:pointer;list-style:none;"><strong>🎯 ${escHtml(ex.name)} 獎學金彙整</strong> <span style="font-size:12px;color:#0369a1;">▶ 點開看 ${rows.length} 人明細（全班實領 $${grand}）</span></summary>
-          <div style="margin-top:8px;">${detail}</div>
+          <div style="margin-top:8px;">${detail}<div style="margin-top:8px;text-align:right;"><button type="button" class="btn-ghost" style="color:#dc2626;" onclick="deleteMockExam('${ex.id}')">🗑 刪除這次模考</button></div></div>
         </details>`;
       }).join("");
     }
