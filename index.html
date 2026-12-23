@@ -1429,10 +1429,10 @@
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;">
           <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px;"><div style="font-weight:800;font-size:14px;margin-bottom:4px;">🏅 單科獎金</div><div style="display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;border-bottom:1px solid var(--border);"><span style="color:var(--muted);font-size:13px;">A</span><b style="font-size:15px;color:var(--primary-dark);">$100</b></div><div style="display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;border-bottom:1px solid var(--border);"><span style="color:var(--muted);font-size:13px;">A+</span><b style="font-size:15px;color:var(--primary-dark);">$200</b></div><div style="display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;border-bottom:1px solid var(--border);"><span style="color:var(--muted);font-size:13px;">A++</span><b style="font-size:15px;color:var(--primary-dark);">$300</b></div></div>
-          <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px;"><div style="font-weight:800;font-size:14px;margin-bottom:4px;">📈 進步獎金</div><div style="color:var(--muted);font-size:12px;margin-bottom:4px;">與上一次模擬考同科比較</div><div style="display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;border-bottom:1px solid var(--border);"><span style="color:var(--muted);font-size:13px;">進步 2 等級</span><b style="font-size:15px;color:var(--primary-dark);">$100</b></div><div style="display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;border-bottom:1px solid var(--border);"><span style="color:var(--muted);font-size:13px;">進步 3 等級</span><b style="font-size:15px;color:var(--primary-dark);">$200</b></div><div style="display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;border-bottom:1px solid var(--border);"><span style="color:var(--muted);font-size:13px;">進步 4 等級以上</span><b style="font-size:15px;color:var(--primary-dark);">$400</b></div></div>
+          <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px;"><div style="font-weight:800;font-size:14px;margin-bottom:4px;">📈 進退步獎扣</div><div style="color:var(--muted);font-size:12px;margin-bottom:4px;">與上一次模擬考同科比較</div><div style="display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;border-bottom:1px solid var(--border);"><span style="color:var(--muted);font-size:13px;">進步／退步 2 等級</span><b style="font-size:15px;color:var(--primary-dark);">+$100／-$100</b></div><div style="display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;border-bottom:1px solid var(--border);"><span style="color:var(--muted);font-size:13px;">進步／退步 3 等級</span><b style="font-size:15px;color:var(--primary-dark);">+$200／-$200</b></div><div style="display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;border-bottom:1px solid var(--border);"><span style="color:var(--muted);font-size:13px;">進步／退步 4 等級以上</span><b style="font-size:15px;color:var(--primary-dark);">+$400／-$400</b></div></div>
           <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px;"><div style="font-weight:800;font-size:14px;margin-bottom:4px;">🏆 排名獎金</div><div style="color:var(--muted);font-size:12px;margin-bottom:4px;">規則與段考相同</div><div style="display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;border-bottom:1px solid var(--border);"><span style="color:var(--muted);font-size:13px;">班排 第1／2／3名</span><b style="font-size:15px;color:var(--primary-dark);">$300／200／100</b></div><div style="display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;border-bottom:1px solid var(--border);"><span style="color:var(--muted);font-size:13px;">校排 第1／2／3名</span><b style="font-size:15px;color:var(--primary-dark);">$3,000／2,000／1,000</b></div><div style="display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;border-bottom:1px solid var(--border);"><span style="color:var(--muted);font-size:13px;">校排 4–5／6–10／11–30名</span><b style="font-size:15px;color:var(--primary-dark);">$700／500／300</b></div></div>
         </div>
-        <p style="color:var(--muted);font-size:12.5px;line-height:1.7;margin:12px 0 0;">※ <b>只算有補習的科目</b>（依學生名單補習科目）・與段考分開計算、互不影響・單科＋進步＋排名可同時領・第一次模擬考只算單科與排名。</p>
+        <p style="color:var(--muted);font-size:12.5px;line-height:1.7;margin:12px 0 0;">※ <b>只算有補習的科目</b>（依學生名單補習科目）・與段考分開計算、互不影響・單科＋進退步＋排名一起結算・退步照進步金額對稱扣款・<b>當次為負實領 $0、欠扣累積到下一次，最新一次做最後結算</b>・第一次模擬考只算單科與排名。</p>
       </div>
       <div class="card">
         <div class="section-title">📝 模擬考管理</div>
@@ -2392,7 +2392,7 @@
     const MOCK_SUBJECTS = [["chinese","國文"],["english","英文"],["math","數學"],["science","自然"],["social","社會"]]; // 模考5科，社會不分公/歷/地
     const MOCK_LEVELS = ["C","B","B+","B++","A","A+","A++"]; // 由低到高，index 即等級序
     const MOCK_LEVEL_BONUS = {"A":100,"A+":200,"A++":300};
-    function mockProgressBonus(diff){ return diff>=4?400:diff===3?200:diff===2?100:0; }
+    function mockProgressBonus(diff){ const a=Math.abs(diff); const amt=a>=4?400:a===3?200:a===2?100:0; return diff<0?-amt:amt; } // 進步給獎、退步對稱扣款
     function normalizeMockLevel(v){
       const t=String(v||"").trim().toUpperCase().replace(/＋/g,"+").replace(/\s/g,"");
       return MOCK_LEVELS.includes(t)?t:"";
@@ -2447,7 +2447,21 @@
       const tier=schoolRank>0?(policy.schoolTiers||[]).find(t=>schoolRank>=Number(t.minRank)&&schoolRank<=Number(t.maxRank)):null;
       if(tier&&Number(tier.amount)>0){schoolRankBonus=Number(tier.amount);rankDetails.push(`校排第 ${schoolRank} 名（級距 ${tier.minRank}～${tier.maxRank}）：+$${tier.amount}`);}
       const rankBonus=classRankBonus+schoolRankBonus;
-      return {studentName,subjects,classRank,schoolRank,classRankBonus,schoolRankBonus,rankBonus,rankDetails,total:subjects.reduce((a,x)=>a+x.total,0)+rankBonus};
+      const prevClassRank=prevRec&&Number(prevRec.classRank)>0?Number(prevRec.classRank):0;
+      const prevSchoolRank=prevRec&&Number(prevRec.schoolRank)>0?Number(prevRec.schoolRank):0;
+      return {studentName,subjects,classRank,schoolRank,prevClassRank,prevSchoolRank,hasRecord:!!rec,classRankBonus,schoolRankBonus,rankBonus,rankDetails,total:subjects.reduce((a,x)=>a+x.total,0)+rankBonus};
+    }
+    // 欠扣累積（比照段考）：當次小計可為負，實領=max(0,小計+上次欠扣)，負額累積下次，最新一次為最終結算
+    function mockSettlementHistory(studentName){
+      let carry=0;
+      return mockExamStore.exams.map((ex,examIdx)=>{
+        const r=calcMockStudent(studentName,examIdx);
+        const prevCarry=carry;
+        const raw=r.total+carry;
+        const pay=r.hasRecord?Math.max(0,raw):0;
+        if(r.hasRecord)carry=Math.min(0,raw);
+        return {...r,examIdx,examName:ex.name,subtotal:r.total,prevCarry,pay,carry:r.hasRecord?carry:prevCarry};
+      });
     }
     function mockStudentNames(){
       const names=studentRoster.map(s=>s.name);
@@ -2486,36 +2500,46 @@
     async function exportMockPDF(){
       if(!isTeacherMode){alert("僅導師模式可下載模考 PDF。");return;}
       const selVal=document.getElementById("mockPdfExamSelect")?.value||"ALL";
-      const examIdxs=mockExamStore.exams.map((ex,i)=>i).filter(i=>selVal==="ALL"||mockExamStore.exams[i].id===selVal);
-      if(!examIdxs.length){alert("尚無模擬考資料。");return;}
+      // 比照段考 PDF：每位學生一列，本次（選定或最新一次）vs 上一次比較進退步，最新一次做最後結算
+      let curIdx=mockExamStore.exams.length-1;
+      if(selVal!=="ALL"){const i=mockExamStore.exams.findIndex(e=>e.id===selVal);if(i>=0)curIdx=i;}
+      if(curIdx<0){alert("尚無模擬考資料。");return;}
+      const curExam=mockExamStore.exams[curIdx];
+      const prevExam=curIdx>0?mockExamStore.exams[curIdx-1]:null;
       const names=mockStudentNames();
       const rows=[];let grand=0;
-      examIdxs.forEach(examIdx=>{
-        const ex=mockExamStore.exams[examIdx];
-        names.forEach(name=>{
-          const r=calcMockStudent(name,examIdx);
-          if(!r.subjects.some(x=>x.level)&&!r.classRank&&!r.schoolRank)return;
-          grand+=r.total;rows.push({examName:ex.name,...r});
-        });
+      names.forEach(name=>{
+        const hist=mockSettlementHistory(name);
+        const r=hist[curIdx];
+        if(!r||!r.hasRecord)return;
+        if(!r.subjects.some(x=>x.level)&&!r.classRank&&!r.schoolRank)return;
+        grand+=r.pay;rows.push(r);
       });
       if(!rows.length){alert("尚無模考成績可彙出。");return;}
       const head=MOCK_SUBJECTS.map(([,l])=>`<th>${l}</th>`).join("");
+      const rankCell=(prev,cur)=>cur?`${prev?prev+"→":""}${cur}`:"-";
       const rowHtml=rows.map((r,i)=>{
-        const cells=r.subjects.map(x=>x.level?(x.isEnrolled?`<td style="background:#fef3c7;font-weight:800;">★${x.level}</td>`:`<td style="color:#999;">${x.level}</td>`):"<td>-</td>").join("");
-        const details=r.subjects.filter(x=>x.level&&x.isEnrolled&&(x.levelBonus||x.progressBonus)).map(x=>`${x.label} ${x.level}：單科 +$${x.levelBonus}${x.progressBonus?`、進步 ${x.diff} 等級 +$${x.progressBonus}`:""}`)
+        const cells=r.subjects.map(x=>{
+          if(!x.level)return "<td>-</td>";
+          let dt="";
+          if(x.prevLevel){const d=x.diff;dt=`<br><span style="font-size:11px;color:${d>0?"#16a34a":d<0?"#dc2626":"#666"};">上次${x.prevLevel} ${d>0?"進步"+d+"級":d<0?"退步"+(-d)+"級":"持平"}</span>`;}
+          return x.isEnrolled?`<td style="background:#fef3c7;font-weight:800;">★${x.level}${dt}</td>`:`<td style="color:#999;">${x.level}${dt}</td>`;
+        }).join("");
+        const details=r.subjects.filter(x=>x.level&&x.isEnrolled&&(x.levelBonus||x.progressBonus)).map(x=>`${x.label} ${x.level}：單科 +$${x.levelBonus}${x.progressBonus>0?`、進步 ${x.diff} 等級 +$${x.progressBonus}`:x.progressBonus<0?`、退步 ${-x.diff} 等級 -$${-x.progressBonus}`:""}`)
           .concat(r.rankDetails).join("；")||"無獎項";
-        return `<tr><td>${i+1}</td><td>${escHtml(r.studentName)}<br><span style="font-size:11px;">${escHtml(r.examName)}</span></td>${cells}<td>${r.classRank||"-"}</td><td>${r.schoolRank||"-"}</td><td style="text-align:left;font-size:12px;">核對明細：${details}</td><td><b>$${r.total}</b></td></tr>`;
+        const settle=`當次小計 $${r.subtotal}${r.prevCarry?`<br>上次欠扣 -$${-r.prevCarry}`:""}<br><b>實領 $${r.pay}</b>${r.carry?`<br><span style="color:#dc2626;">欠扣 $${-r.carry} 累積下次</span>`:""}`;
+        return `<tr><td>${i+1}</td><td>${escHtml(r.studentName)}<br><span style="font-size:11px;">${escHtml(curExam.name)}</span></td>${cells}<td>${rankCell(r.prevClassRank,r.classRank)}</td><td>${rankCell(r.prevSchoolRank,r.schoolRank)}</td><td style="text-align:left;font-size:12px;">核對明細：${details}</td><td>${settle}</td></tr>`;
       });
       const perPage=8;let pagesHtml="";
-      const rangeText=selVal==="ALL"?mockExamStore.exams.map(e=>e.name).join("～"):(mockExamStore.exams.find(e=>e.id===selVal)||{}).name;
+      const rangeText=prevExam?`${prevExam.name}～${curExam.name}`:curExam.name;
       for(let start=0;start<rowHtml.length;start+=perPage){
         const isLast=start+perPage>=rowHtml.length;
         pagesHtml+=`<div style="font-family:'Microsoft JhengHei',sans-serif;padding:24px;background:#fff;width:1100px;">
         <h2 style="text-align:center;">文鼎國三班 模擬考成績與獎學金彙整</h2>
-        <p>${escHtml(rangeText||"")}｜★黃底＝有補習科目（才算單科獎金）｜匯出日期：${new Date().toLocaleDateString("zh-TW")}｜第 ${start+1}–${Math.min(start+perPage,rowHtml.length)} 筆（共 ${rowHtml.length} 筆）</p>
+        <p>${escHtml(rangeText)}｜★黃底＝有補習科目（才算獎扣）｜與上一次比較進退步，退步對稱扣款、欠扣累積、最新一次結算｜匯出日期：${new Date().toLocaleDateString("zh-TW")}｜第 ${start+1}–${Math.min(start+perPage,rowHtml.length)} 人（共 ${rowHtml.length} 人）</p>
         <table style="width:100%;border-collapse:collapse;font-size:13px;"><style>th,td{border:1px solid #999;padding:6px;text-align:center;}th{background:#eef2ff;}</style>
-        <tr><th>#</th><th>姓名</th>${head}<th>班排</th><th>校排</th><th>獎金計算明細（單科／進步／排名）</th><th>總額</th></tr>${rowHtml.slice(start,start+perPage).join("")}</table>
-        ${isLast?`<div style="text-align:right;font-size:16px;font-weight:700;margin-top:12px;">全班應發總額：$${grand}</div>`:""}</div>`;
+        <tr><th>#</th><th>姓名</th>${head}<th>班排</th><th>校排</th><th>獎金計算明細（單科／進退步／排名）</th><th>實際可領</th></tr>${rowHtml.slice(start,start+perPage).join("")}</table>
+        ${isLast?`<div style="text-align:right;font-size:16px;font-weight:700;margin-top:12px;">全班應發總額（最終實領加總）：$${grand}</div>`:""}</div>`;
       }
       const box=document.createElement("div");
       box.innerHTML=pagesHtml;box.style.cssText="position:fixed;left:-9999px;top:0;";document.body.appendChild(box);
@@ -2665,21 +2689,23 @@
       const openExams=new Set([...box.querySelectorAll("details[data-mock-exam][open]")].map(d=>d.dataset.mockExam));
       const openDetails=new Set([...box.querySelectorAll("details[data-mock-detail][open]")].map(d=>d.dataset.mockDetail));
       box.innerHTML=mockExamStore.exams.map((ex,examIdx)=>{
-        const rows=names.map(n=>calcMockStudent(n,examIdx)).filter(r=>r.subjects.some(x=>x.level)||r.classRank||r.schoolRank);
-        const grand=rows.reduce((a,r)=>a+r.total,0);
+        const rows=names.map(n=>mockSettlementHistory(n)[examIdx]).filter(r=>r.hasRecord&&(r.subjects.some(x=>x.level)||r.classRank||r.schoolRank));
+        const grand=rows.reduce((a,r)=>a+r.pay,0);
         const detail=rows.length?rows.map(r=>`<details data-mock-detail="${ex.id}"${openDetails.has(ex.id)?" open":""} style="border:1px solid var(--border);border-radius:10px;padding:8px 10px;margin:6px 0;">
-            <summary style="cursor:pointer;list-style:none;"><strong>${escHtml(r.studentName)}</strong> <span style="float:right;font-weight:800;">$${r.total}</span></summary>
+            <summary style="cursor:pointer;list-style:none;"><strong>${escHtml(r.studentName)}</strong> <span style="float:right;font-weight:800;">實領 $${r.pay}</span></summary>
             <div style="font-size:13px;line-height:1.9;margin-top:6px;">${r.subjects.filter(x=>x.level).map(x=>{
               if(!x.isEnrolled)return `${x.label} ${x.level}（未補習，不計獎金）`;
-              const prog=x.diff===null?"（無上次，不計進步）":x.progressBonus?`，進步 ${x.diff} 等級（${x.prevLevel}→${x.level}）+$${x.progressBonus}`:`（${x.prevLevel}→${x.level}，未達進步獎）`;
+              const prog=x.diff===null?"（無上次，不計進退步）":x.progressBonus>0?`，進步 ${x.diff} 等級（${x.prevLevel}→${x.level}）+$${x.progressBonus}`:x.progressBonus<0?`，退步 ${-x.diff} 等級（${x.prevLevel}→${x.level}）-$${-x.progressBonus}`:`（${x.prevLevel}→${x.level}，未達進退步獎扣）`;
               return `${x.label}★ ${x.level}：單科 +$${x.levelBonus}${prog}，小計 $${x.total}`;
             }).concat([
               r.classRank?`班排第 ${r.classRank} 名${r.classRankBonus?`：+$${r.classRankBonus}`:"（無排名獎）"}`:"班排 -",
               r.schoolRank?`校排第 ${r.schoolRank} 名${r.schoolRankBonus?`：+$${r.schoolRankBonus}`:"（無排名獎）"}`:"校排 -"
+            ]).concat([`當次小計 $${r.subtotal}${r.prevCarry?`－上次欠扣 $${-r.prevCarry}`:""}＝<b>實領 $${r.pay}</b>${r.carry?`（欠扣 $${-r.carry} 累積下次）`:""}`,
+              `<span style="color:#0369a1;">歷次領獎：${mockSettlementHistory(r.studentName).filter(h=>h.hasRecord).map(h=>`${escHtml(h.examName)} 小計$${h.subtotal} 實領$${h.pay}${h.carry?`（欠扣$${-h.carry}累積下次）`:""}`).join("｜")}</span>`
             ]).join("<br/>")}${(()=>{const _rec=mockRecord(r.studentName,ex.id);return _rec&&_rec.proofUrl?`<br/><a href="${_rec.proofUrl}" target="_blank">📷 查看</a>`:"";})()}<br/><button type="button" class="btn-ghost" style="margin-top:6px;" onclick="editMockStudent('${ex.id}','${escHtml(r.studentName).replace(/'/g,"\\'")}')">✏️ 修改這位學生的等級／排名</button></div>
           </details>`).join(""):'<p style="color:var(--muted);font-size:13px;">尚未填等級。</p>';
         return `<details data-mock-exam="${ex.id}"${openExams.has(ex.id)?" open":""} style="border:1px solid #bbf7d0;border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#f0fdf4;">
-          <summary style="cursor:pointer;list-style:none;"><strong>🎯 ${escHtml(ex.name)} 獎學金彙整</strong> <span style="font-size:12px;color:#0369a1;">▶ 點開看 ${rows.length} 人明細（全班應發 $${grand}）</span></summary>
+          <summary style="cursor:pointer;list-style:none;"><strong>🎯 ${escHtml(ex.name)} 獎學金彙整</strong> <span style="font-size:12px;color:#0369a1;">▶ 點開看 ${rows.length} 人明細（全班實領 $${grand}）</span></summary>
           <div style="margin-top:8px;">${detail}</div>
         </details>`;
       }).join("");
