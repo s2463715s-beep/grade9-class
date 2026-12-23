@@ -2483,6 +2483,7 @@
             <strong style="flex:1;min-width:140px;">${i+1}. ${escHtml(ex.name)}</strong>
             <span style="color:var(--muted);font-size:12.5px;">已填 ${cnt} 人</span>
             <button type="button" class="btn-ghost" onclick="renameMockExam('${ex.id}')">改名</button>
+            <button type="button" class="btn-ghost" style="color:#dc2626;" onclick="deleteMockExam('${ex.id}')">🗑 刪除</button>
           </div>`;}).join("");
         sel.innerHTML=mockExamStore.exams.map(ex=>`<option value="${ex.id}">${escHtml(ex.name)}</option>`).join("");
         if(mockExamStore.exams.some(ex=>ex.id===cur)) sel.value=cur;
@@ -2581,6 +2582,20 @@
       if(!t){alert("名稱不能空白。");return;}
       if(mockExamStore.exams.some(e=>e.id!==id&&e.name===t)){alert("已有同名模擬考。");return;}
       ex.name=t;renderMockAll();saveAllDataToStorage(false);
+    }
+    function deleteMockExam(id){
+      if(!isTeacherMode){alert("僅導師模式可刪除。");return;}
+      const ex=mockExamStore.exams.find(e=>e.id===id);if(!ex)return;
+      const cnt=mockExamStore.records.filter(r=>r.examId===id).length;
+      if(!confirm(`確定刪除整次「${ex.name}」嗎？\n\n這次模考 ${cnt} 位學生的等級與班排／校排會全部刪掉，進退步比較與欠扣累積會重新計算，刪掉無法復原。`))return;
+      const typed=prompt(`防誤刪：請打字輸入模擬考名稱「${ex.name}」確認刪除：`,"");
+      if(typed===null)return;
+      if(typed.trim()!==ex.name){alert("輸入名稱不符，已取消刪除。");return;}
+      mockExamStore.exams=mockExamStore.exams.filter(e=>e.id!==id);
+      mockExamStore.records=mockExamStore.records.filter(r=>r.examId!==id);
+      if(mockDraft[id])delete mockDraft[id];
+      renderMockAll();saveAllDataToStorage(false);
+      alert(`已刪除「${ex.name}」並同步雲端，彙整已重算。`);
     }
     function deleteMockRecord(examId,studentName){
       if(!isTeacherMode){alert("僅導師模式可刪除。");return;}
