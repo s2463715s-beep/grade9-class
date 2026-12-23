@@ -1373,7 +1373,7 @@
 
       <div class="card">
         <div class="section-title">🎯 模擬考等級匯入 <span class="tag green">與段考分開計算</span></div>
-        <p style="font-size:13px;color:var(--muted);line-height:1.7;">欄位順序：姓名、模擬考名稱、國文、英文、數學、自然、社會（模考社會一科，不分公民/歷史/地理）。等級填 A++、A+、A、B++、B+、B、C，沒考留空白。模擬考名稱例：第1次模擬考。只算有補習的科目（依學生名單補習科目），建議先匯入名單。</p>
+        <p style="font-size:13px;color:var(--muted);line-height:1.7;">欄位順序：姓名、模擬考名稱、國文、英文、數學、自然、社會、班排、校排（模考社會一科，不分公民/歷史/地理）。等級填 A++、A+、A、B++、B+、B、C，沒考留空白；班排/校排沒填留空白，排名獎金比照段考。模擬考名稱例：第1次模擬考。只算有補習的科目（依學生名單補習科目），建議先匯入名單。</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;">
           <button type="button" class="btn-ghost" onclick="downloadImportTemplate('mock')">⬇️ 下載模擬考範本 CSV</button>
           <label class="btn-ghost" style="cursor:pointer;">📂 上傳 CSV<input type="file" accept=".csv,.txt,text/csv" style="display:none;" onchange="readImportFile(this,'mock')" /></label>
@@ -1726,7 +1726,13 @@
     // 未儲存編輯保護：使用者動過的欄位，自動同步重畫後還原，避免下拉/輸入被洗掉
     const dirtyFieldIds = new Set();
     const mockDraft = {}; // examId -> {學生姓名:{科目:等級}} 未按儲存前的暫存選擇
-    document.addEventListener("input", e=>{ if(e.target && e.target.id) dirtyFieldIds.add(e.target.id); });
+    document.addEventListener("input", e=>{ if(e.target && e.target.id) dirtyFieldIds.add(e.target.id);
+      const inp=e.target;
+      if(inp && inp.dataset && inp.dataset.mockStudent && inp.dataset.mockRank){
+        const examId=document.getElementById("mockExamSelect")?.value;
+        if(examId){ mockDraft[examId]=mockDraft[examId]||{}; mockDraft[examId][inp.dataset.mockStudent]=mockDraft[examId][inp.dataset.mockStudent]||{}; mockDraft[examId][inp.dataset.mockStudent][inp.dataset.mockRank]=inp.value; }
+      }
+    });
     document.addEventListener("change", e=>{
       if(e.target && e.target.id) dirtyFieldIds.add(e.target.id);
       const sel=e.target;
@@ -1735,7 +1741,7 @@
         if(examId){
           mockDraft[examId]=mockDraft[examId]||{};
           mockDraft[examId][sel.dataset.mockStudent]=mockDraft[examId][sel.dataset.mockStudent]||{};
-          mockDraft[examId][sel.dataset.mockStudent][sel.dataset.mockSubject]=sel.value;
+          mockDraft[examId][sel.dataset.mockStudent][sel.dataset.mockRank||sel.dataset.mockSubject]=sel.value;
         }
       }
     });
@@ -2206,7 +2212,7 @@
       const csv=kind==="roster"
         ?"姓名,學校,班級,補習科目\n王小明,黎明國中,101,\"英1K、數A、自\"\n陳小華,惠文國中,102,\"數B、自\"\n"
         :kind==="mock"
-        ?"姓名,模擬考名稱,國文,英文,數學,自然,社會\n王小明,第1次模擬考,B+,A,B++,B,A\n王小明,第2次模擬考,A,A+,A,B++,A+\n"
+        ?"姓名,模擬考名稱,國文,英文,數學,自然,社會,班排,校排\n王小明,第1次模擬考,B+,A,B++,B,A,5,60\n王小明,第2次模擬考,A,A+,A,B++,A+,3,42\n"
         :"姓名,考試名稱,國文,英文,數學,自然,公民,歷史,地理,班排,校排,補習科目\n王小明,115學年 第1學期 第1次段考,85,90,78,82,88,80,86,5,60,\"英、數、自\"\n王小明,115學年 第1學期 第2次段考,88,92,84,85,90,83,87,3,42,\"英、數、自\"\n";
       const a=document.createElement("a");
       a.href=URL.createObjectURL(new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"}));
@@ -2385,7 +2391,17 @@
         }
         return {key,label,level,prevLevel,isEnrolled,levelBonus,progressBonus,diff,total:levelBonus+progressBonus};
       });
-      return {studentName,subjects,total:subjects.reduce((a,x)=>a+x.total,0)};
+      const classRank=rec&&Number(rec.classRank)>0?Number(rec.classRank):0;
+      const schoolRank=rec&&Number(rec.schoolRank)>0?Number(rec.schoolRank):0;
+      let classRankBonus=0,schoolRankBonus=0;const rankDetails=[];
+      const policy=scholarshipPolicy;
+      if(classRank===1&&policy.rank1Amt>0){classRankBonus=policy.rank1Amt;rankDetails.push(`班排第 1 名：+$${policy.rank1Amt}`);}
+      else if(classRank===2&&policy.rank2Amt>0){classRankBonus=policy.rank2Amt;rankDetails.push(`班排第 2 名：+$${policy.rank2Amt}`);}
+      else if(classRank===3&&policy.rank3Amt>0){classRankBonus=policy.rank3Amt;rankDetails.push(`班排第 3 名：+$${policy.rank3Amt}`);}
+      const tier=schoolRank>0?(policy.schoolTiers||[]).find(t=>schoolRank>=Number(t.minRank)&&schoolRank<=Number(t.maxRank)):null;
+      if(tier&&Number(tier.amount)>0){schoolRankBonus=Number(tier.amount);rankDetails.push(`校排第 ${schoolRank} 名（級距 ${tier.minRank}～${tier.maxRank}）：+$${tier.amount}`);}
+      const rankBonus=classRankBonus+schoolRankBonus;
+      return {studentName,subjects,classRank,schoolRank,classRankBonus,schoolRankBonus,rankBonus,rankDetails,total:subjects.reduce((a,x)=>a+x.total,0)+rankBonus};
     }
     function mockStudentNames(){
       const names=studentRoster.map(s=>s.name);
@@ -2456,10 +2472,10 @@
       // 重畫前先把目前未儲存的下拉選擇存入暫存，避免自動同步重畫洗掉
       const prevExamId=box.dataset.examId;
       if(prevExamId){
-        document.querySelectorAll("select[data-mock-student]").forEach(sel=>{
+        document.querySelectorAll("select[data-mock-student],input[data-mock-rank]").forEach(sel=>{
           mockDraft[prevExamId]=mockDraft[prevExamId]||{};
           mockDraft[prevExamId][sel.dataset.mockStudent]=mockDraft[prevExamId][sel.dataset.mockStudent]||{};
-          mockDraft[prevExamId][sel.dataset.mockStudent][sel.dataset.mockSubject]=sel.value;
+          mockDraft[prevExamId][sel.dataset.mockStudent][sel.dataset.mockRank||sel.dataset.mockSubject]=sel.value;
         });
       }
       const examId=document.getElementById("mockExamSelect").value;
@@ -2468,9 +2484,9 @@
       const names=mockStudentNames();
       if(!names.length){box.innerHTML='<p style="color:var(--muted);font-size:13px;">尚無學生名單，請先到「名單」建檔或「匯入」頁匯入名單，再回來填等級。</p>';saveBtn.style.display="none";return;}
       const levelOpts=cur=>`<option value="">-</option>`+[...MOCK_LEVELS].reverse().map(l=>`<option value="${l}"${l===cur?" selected":""}>${l}</option>`).join("");
-      box.innerHTML=`<p style="font-size:12.5px;color:var(--muted);">空白＝沒考。★＝有補習（才算獎金）。全部填好按下方「儲存等級並同步」。</p>
-        <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:13px;min-width:560px;text-align:center;">
-        <tr><th style="padding:6px;border:1px solid var(--border);background:#f8fafc;white-space:nowrap;">姓名</th>${MOCK_SUBJECTS.map(([,label])=>`<th style="padding:6px;border:1px solid var(--border);background:#f8fafc;">${label}</th>`).join("")}</tr>
+      box.innerHTML=`<p style="font-size:12.5px;color:var(--muted);">空白＝沒考／沒填排名。★＝有補習（才算單科獎金）；班排、校排獎金比照段考。全部填好按下方「儲存等級並同步」。</p>
+        <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:13px;min-width:700px;text-align:center;">
+        <tr><th style="padding:6px;border:1px solid var(--border);background:#f8fafc;white-space:nowrap;">姓名</th>${MOCK_SUBJECTS.map(([,label])=>`<th style="padding:6px;border:1px solid var(--border);background:#f8fafc;">${label}</th>`).join("")}<th style="padding:6px;border:1px solid var(--border);background:#f8fafc;">班排</th><th style="padding:6px;border:1px solid var(--border);background:#f8fafc;">校排</th></tr>
         ${names.map(name=>{
           const rec=mockRecord(name,examId);
           const enrolled=mockEnrolledKeys(name);
@@ -2479,6 +2495,10 @@
             const cur=draftVal!==undefined?normalizeMockLevel(draftVal):(rec?mockLevelOf(rec.levels,key):"");
             const star=enrolled.includes(key)?'<span style="color:#d97706;font-weight:700;">★</span>':"";
             return `<td style="padding:4px;border:1px solid var(--border);">${star}<select data-mock-student="${escHtml(name)}" data-mock-subject="${key}" style="width:74px;padding:5px 2px;">${levelOpts(cur)}</select></td>`;
+          }).join("")}${[["classRank","班排"],["schoolRank","校排"]].map(([rk])=>{
+            const dv=(mockDraft[examId]&&mockDraft[examId][name])?mockDraft[examId][name][rk]:undefined;
+            const rv=dv!==undefined?dv:(rec&&Number(rec[rk])>0?rec[rk]:"");
+            return `<td style="padding:4px;border:1px solid var(--border);"><input type="number" min="1" inputmode="numeric" placeholder="-" data-mock-student="${escHtml(name)}" data-mock-rank="${rk}" value="${escHtml(String(rv))}" style="width:64px;padding:5px 2px;text-align:center;" /></td>`;
           }).join("")}</tr>`;
         }).join("")}
         </table></div>`;
@@ -2488,20 +2508,25 @@
       if(!isTeacherMode){alert("僅導師模式可操作。");return;}
       const examId=document.getElementById("mockExamSelect").value;
       if(!examId)return;
-      const byStudent={};
+      const byStudent={};const ranksByStudent={};
       document.querySelectorAll("select[data-mock-student]").forEach(sel=>{
         const name=sel.dataset.mockStudent;
         byStudent[name]=byStudent[name]||{};
         if(sel.value) byStudent[name][sel.dataset.mockSubject]=sel.value;
       });
+      document.querySelectorAll("input[data-mock-rank]").forEach(inp=>{
+        const name=inp.dataset.mockStudent;const v=Number(String(inp.value).trim());
+        ranksByStudent[name]=ranksByStudent[name]||{classRank:0,schoolRank:0};
+        ranksByStudent[name][inp.dataset.mockRank]=(Number.isInteger(v)&&v>0)?v:0;
+      });
       let filled=0;
       Object.keys(byStudent).forEach(name=>{
-        const levels=byStudent[name];
+        const levels=byStudent[name];const ranks=ranksByStudent[name]||{classRank:0,schoolRank:0};
         const idx=mockExamStore.records.findIndex(r=>r.studentName===name&&r.examId===examId);
-        if(!Object.keys(levels).length){ if(idx>=0)mockExamStore.records.splice(idx,1); return; }
+        if(!Object.keys(levels).length&&!ranks.classRank&&!ranks.schoolRank){ if(idx>=0)mockExamStore.records.splice(idx,1); return; }
         filled++;
-        if(idx>=0)mockExamStore.records[idx].levels=levels;
-        else mockExamStore.records.push({studentName:name,examId,levels});
+        if(idx>=0){mockExamStore.records[idx].levels=levels;mockExamStore.records[idx].classRank=ranks.classRank;mockExamStore.records[idx].schoolRank=ranks.schoolRank;}
+        else mockExamStore.records.push({studentName:name,examId,levels,classRank:ranks.classRank,schoolRank:ranks.schoolRank});
       });
       delete mockDraft[examId];
       document.getElementById("mockEntryBox").dataset.examId="";
@@ -2509,7 +2534,7 @@
       document.getElementById("mockExamSelect").value=examId;
       renderMockEntry();renderMockSummary();
       saveAllDataToStorage(false);
-      alert(`已儲存 ${filled} 位學生的模擬考等級並同步雲端。`);
+      alert(`已儲存 ${filled} 位學生的模擬考等級與排名並同步雲端。`);
     }
     function renderMockSummary(){
       const box=document.getElementById("mockSummaryBox");
@@ -2517,7 +2542,7 @@
       if(!mockExamStore.exams.length){box.innerHTML='<p style="color:var(--muted);font-size:13px;">尚無模擬考資料。</p>';return;}
       const names=mockStudentNames();
       box.innerHTML=mockExamStore.exams.map((ex,examIdx)=>{
-        const rows=names.map(n=>calcMockStudent(n,examIdx)).filter(r=>r.subjects.some(x=>x.level));
+        const rows=names.map(n=>calcMockStudent(n,examIdx)).filter(r=>r.subjects.some(x=>x.level)||r.classRank||r.schoolRank);
         const grand=rows.reduce((a,r)=>a+r.total,0);
         const detail=rows.length?rows.map(r=>`<details style="border:1px solid var(--border);border-radius:10px;padding:8px 10px;margin:6px 0;">
             <summary style="cursor:pointer;list-style:none;"><strong>${escHtml(r.studentName)}</strong> <span style="float:right;font-weight:800;">$${r.total}</span></summary>
@@ -2525,7 +2550,10 @@
               if(!x.isEnrolled)return `${x.label} ${x.level}（未補習，不計獎金）`;
               const prog=x.diff===null?"（無上次，不計進步）":x.progressBonus?`，進步 ${x.diff} 等級（${x.prevLevel}→${x.level}）+$${x.progressBonus}`:`（${x.prevLevel}→${x.level}，未達進步獎）`;
               return `${x.label}★ ${x.level}：單科 +$${x.levelBonus}${prog}，小計 $${x.total}`;
-            }).join("<br/>")}</div>
+            }).concat([
+              r.classRank?`班排第 ${r.classRank} 名${r.classRankBonus?`：+$${r.classRankBonus}`:"（無排名獎）"}`:"班排 -",
+              r.schoolRank?`校排第 ${r.schoolRank} 名${r.schoolRankBonus?`：+$${r.schoolRankBonus}`:"（無排名獎）"}`:"校排 -"
+            ]).join("<br/>")}</div>
           </details>`).join(""):'<p style="color:var(--muted);font-size:13px;">尚未填等級。</p>';
         return `<details style="border:1px solid #bbf7d0;border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#f0fdf4;">
           <summary style="cursor:pointer;list-style:none;"><strong>🎯 ${escHtml(ex.name)} 獎學金彙整</strong> <span style="font-size:12px;color:#0369a1;">▶ 點開看 ${rows.length} 人明細（全班應發 $${grand}）</span></summary>
@@ -2541,11 +2569,11 @@
       const box=document.getElementById("importMockPreview");
       document.getElementById("importMockResult").textContent="";
       if(!rows.length){box.innerHTML='<p style="color:#dc2626;">沒有資料，請先上傳 CSV 或貼上 Excel 內容。</p>';return;}
-      const aliases={name:["姓名"],term:["模擬考名稱","模擬考","考試名稱","考試"],civics:["公民"],history:["歷史"],geography:["地理"]};
+      const aliases={name:["姓名"],term:["模擬考名稱","模擬考","考試名稱","考試"],civics:["公民"],history:["歷史"],geography:["地理"],classRank:["班排","班級排名"],schoolRank:["校排","校排名"]};
       MOCK_SUBJECTS.forEach(([k,label])=>aliases[k]=k==="social"?["社會","社"]:[label]);
       const map=importHeaderMap(rows[0],aliases);
       const dataRows=map?rows.slice(1):rows;
-      const idx=map||{name:0,term:1,chinese:2,english:3,math:4,science:5,social:6};
+      const idx=map||{name:0,term:1,chinese:2,english:3,math:4,science:5,social:6,classRank:7,schoolRank:8};
       const rosterNames=new Set(studentRoster.map(s=>s.name));
       const parsed=[];const problems=[];const unknown=new Set();const newExams=new Set();
       dataRows.forEach((r,i)=>{
@@ -2558,13 +2586,17 @@
         // 舊格式公/歷/地欄：社會沒填時取三者最高當社會
         if(!levels.social){const olds=["civics","history","geography"].map(k=>idx[k]!=null?normalizeMockLevel(r[idx[k]]):"").filter(Boolean);
           if(olds.length)levels.social=olds.sort((a,b)=>MOCK_LEVELS.indexOf(b)-MOCK_LEVELS.indexOf(a))[0];}
+        const crRaw=idx.classRank!=null?(r[idx.classRank]||"").trim():"",srRaw=idx.schoolRank!=null?(r[idx.schoolRank]||"").trim():"";
+        const cr=Number(crRaw),sr=Number(srRaw);
+        if((crRaw!==""&&!(Number.isInteger(cr)&&cr>0))||(srRaw!==""&&!(Number.isInteger(sr)&&sr>0)))bad="班排/校排不是正整數";
         if(bad){problems.push(`第 ${i+1} 列「${name}」${bad}，已略過`);return;}
-        if(!Object.keys(levels).length){problems.push(`第 ${i+1} 列「${name}」沒有任何等級，已略過`);return;}
+        const classRank=crRaw===""?0:cr,schoolRank=srRaw===""?0:sr;
+        if(!Object.keys(levels).length&&!classRank&&!schoolRank){problems.push(`第 ${i+1} 列「${name}」沒有任何等級或排名，已略過`);return;}
         if(!rosterNames.has(name))unknown.add(name);
         const exam=mockExamStore.exams.find(e=>e.name===term);
         if(!exam)newExams.add(term);
         const dupExam=!!(exam&&mockRecord(name,exam.id));
-        parsed.push({name,term,levels,unknown:!rosterNames.has(name),dupExam});
+        parsed.push({name,term,levels,classRank,schoolRank,unknown:!rosterNames.has(name),dupExam});
       });
       pendingMockImport=parsed;
       const terms=[...new Set(parsed.map(p=>p.term))];
@@ -2573,8 +2605,8 @@
         +(newExams.size?`<p style="font-size:13px;color:var(--muted);">新模擬考將自動建立：${[...newExams].map(escHtml).join("、")}</p>`:"")
         +(problems.length?`<p style="color:#dc2626;font-size:13px;">⚠️ ${problems.map(escHtml).join("；")}</p>`:"")
         +`<div style="overflow-x:auto;max-height:360px;overflow-y:auto;"><table style="width:100%;border-collapse:collapse;font-size:12.5px;min-width:680px;text-align:center;">
-          <tr>${["姓名","模擬考名稱",...MOCK_SUBJECTS.map(([,l])=>l),"狀態"].map(h=>`<th style="padding:5px;border:1px solid var(--border);background:#f8fafc;white-space:nowrap;">${h}</th>`).join("")}</tr>
-          ${parsed.map(p=>`<tr${p.unknown?' style="background:#fffbeb;"':""}><td style="padding:5px;border:1px solid var(--border);white-space:nowrap;">${escHtml(p.name)}</td><td style="padding:5px;border:1px solid var(--border);white-space:nowrap;">${escHtml(p.term)}</td>${MOCK_SUBJECTS.map(([k])=>`<td style="padding:5px;border:1px solid var(--border);">${p.levels[k]||"-"}</td>`).join("")}<td style="padding:5px;border:1px solid var(--border);white-space:nowrap;">${p.unknown?"⚠️ 對不到名單":(p.dupExam?"已有等級":"新增")}</td></tr>`).join("")}
+          <tr>${["姓名","模擬考名稱",...MOCK_SUBJECTS.map(([,l])=>l),"班排","校排","狀態"].map(h=>`<th style="padding:5px;border:1px solid var(--border);background:#f8fafc;white-space:nowrap;">${h}</th>`).join("")}</tr>
+          ${parsed.map(p=>`<tr${p.unknown?' style="background:#fffbeb;"':""}><td style="padding:5px;border:1px solid var(--border);white-space:nowrap;">${escHtml(p.name)}</td><td style="padding:5px;border:1px solid var(--border);white-space:nowrap;">${escHtml(p.term)}</td>${MOCK_SUBJECTS.map(([k])=>`<td style="padding:5px;border:1px solid var(--border);">${p.levels[k]||"-"}</td>`).join("")}<td style="padding:5px;border:1px solid var(--border);">${p.classRank||"-"}</td><td style="padding:5px;border:1px solid var(--border);">${p.schoolRank||"-"}</td><td style="padding:5px;border:1px solid var(--border);white-space:nowrap;">${p.unknown?"⚠️ 對不到名單":(p.dupExam?"已有等級":"新增")}</td></tr>`).join("")}
           </table></div>`;
       document.getElementById("importMockConfirmBtn").style.display=parsed.length?"":"none";
     }
@@ -2590,8 +2622,8 @@
         if(!exam){exam={id:"mock-"+Date.now()+"-"+mockExamStore.exams.length,name:p.term};mockExamStore.exams.push(exam);}
         const idx=mockExamStore.records.findIndex(r=>r.studentName===p.name&&r.examId===exam.id);
         if(idx>=0&&dupMode==="skip"){skipped++;return;}
-        if(idx>=0){mockExamStore.records[idx].levels=p.levels;updated++;}
-        else{mockExamStore.records.push({studentName:p.name,examId:exam.id,levels:p.levels});added++;}
+        if(idx>=0){mockExamStore.records[idx].levels=p.levels;mockExamStore.records[idx].classRank=p.classRank||0;mockExamStore.records[idx].schoolRank=p.schoolRank||0;updated++;}
+        else{mockExamStore.records.push({studentName:p.name,examId:exam.id,levels:p.levels,classRank:p.classRank||0,schoolRank:p.schoolRank||0});added++;}
       });
       pendingMockImport=null;
       document.getElementById("importMockConfirmBtn").style.display="none";
