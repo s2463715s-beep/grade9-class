@@ -1397,8 +1397,33 @@
 
 
     <section id="tab-mock" class="tab-panel">
+      <div class="card" id="studentMockCard">
+        <div class="section-title">🎯 模擬考成績輸入（學生自行填寫）<span class="tag blue">送出後待導師確認匯入</span></div>
+        <div class="form-row-2">
+          <div class="form-group"><label>學生姓名（必填）</label>
+            <input type="text" id="studentMockName" list="studentDatalist" placeholder="例：小明" /></div>
+          <div class="form-group"><label>模擬考（必填）</label>
+            <select id="studentMockExamSelect" onchange="document.getElementById('studentMockExamCustom').style.display=this.value==='__custom'?'':'none'"></select>
+            <input type="text" id="studentMockExamCustom" placeholder="例：第1次模擬考" style="display:none;margin-top:6px;" /></div>
+        </div>
+        <div id="studentMockLevels" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:10px 0;"></div>
+        <div class="form-row-2">
+          <div class="form-group"><label>班級排名（沒填留空白）</label><input type="number" id="studentMockClassRank" min="1" inputmode="numeric" placeholder="-" /></div>
+          <div class="form-group"><label>校排名（沒填留空白）</label><input type="number" id="studentMockSchoolRank" min="1" inputmode="numeric" placeholder="-" /></div>
+        </div>
+        <div class="upload-proof-box">
+          <div class="section-title" style="margin-bottom:6px;">📷 模擬考成績證明上傳</div>
+          <input type="file" id="studentMockProofInput" accept="image/*" multiple onchange="handleStudentMockProofs(this.files)" style="font-size:12.5px;padding:6px;background:#fff;" />
+          <div style="font-size:11.5px;color:var(--muted);margin-top:6px;">可一次選多張照片，系統會直向合併成一張上傳。請附成績單／考卷證明，導師核對後才匯入獎學金彙整。</div>
+          <div id="studentMockProofPreview" style="font-size:13px;margin-top:6px;"></div>
+        </div>
+        <button type="button" class="btn-primary" id="studentMockSubmitBtn" onclick="submitStudentMock()">📤 送出模擬考成績與證明</button>
+        <div id="studentMockResult" style="margin-top:10px;font-size:14px;font-weight:700;"></div>
+      </div>
+      <div id="mockTeacherWrap" style="display:none;">
+
       <div class="card">
-        <h2>🎯 模擬考成績（僅導師模式）</h2>
+        <h2>🎯 模擬考成績（導師模式）</h2>
         <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 12px;">
           <span style="color:var(--muted);font-size:13px;font-weight:700;margin-right:2px;">等級（高 → 低）</span><span style="display:inline-block;min-width:38px;text-align:center;padding:3px 8px;border-radius:99px;background:var(--primary-soft);color:var(--primary-dark);font-weight:800;font-size:13px;">A++</span><span style="display:inline-block;min-width:38px;text-align:center;padding:3px 8px;border-radius:99px;background:var(--primary-soft);color:var(--primary-dark);font-weight:800;font-size:13px;">A+</span><span style="display:inline-block;min-width:38px;text-align:center;padding:3px 8px;border-radius:99px;background:var(--primary-soft);color:var(--primary-dark);font-weight:800;font-size:13px;">A</span><span style="display:inline-block;min-width:38px;text-align:center;padding:3px 8px;border-radius:99px;background:var(--primary-soft);color:var(--primary-dark);font-weight:800;font-size:13px;">B++</span><span style="display:inline-block;min-width:38px;text-align:center;padding:3px 8px;border-radius:99px;background:var(--primary-soft);color:var(--primary-dark);font-weight:800;font-size:13px;">B+</span><span style="display:inline-block;min-width:38px;text-align:center;padding:3px 8px;border-radius:99px;background:var(--primary-soft);color:var(--primary-dark);font-weight:800;font-size:13px;">B</span><span style="display:inline-block;min-width:38px;text-align:center;padding:3px 8px;border-radius:99px;background:var(--primary-soft);color:var(--primary-dark);font-weight:800;font-size:13px;">C</span>
         </div>
@@ -1425,8 +1450,21 @@
         <button type="button" class="btn-primary" id="mockSaveBtn" style="display:none;margin-top:12px;background:#16a34a;" onclick="saveMockEntry()">💾 儲存等級並同步</button>
       </div>
       <div class="card">
+        <div style="padding:10px;border:1px solid #fde68a;border-radius:10px;background:#fffbeb;">
+          <strong>📥 學生送出的模考成績（收件匣）</strong>
+          <button type="button" class="btn-ghost" onclick="loadMockInbox()">重新整理</button>
+          <button type="button" class="btn-primary" onclick="importMockInbox()">全部匯入模考彙整</button>
+          <div id="mockInboxList" style="font-size:13px;margin-top:6px;">載入中…</div>
+        </div>
+      </div>
+      <div class="card">
         <div class="section-title">💰 模擬考獎學金彙整</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <select id="mockPdfExamSelect" style="width:auto;min-width:180px;padding:7px 10px;font-size:12.5px;"></select>
+          <button type="button" class="btn-pdf" onclick="exportMockPDF()">📄 下載模考成績＋獎學金 PDF</button>
+        </div>
         <div id="mockSummaryBox"></div>
+      </div>
       </div>
     </section>
 
@@ -1520,7 +1558,7 @@
     <button type="button" class="nav-btn" id="importNavBtn" data-tab="import" onclick="switchTab('import')" style="display:none;">
       <span class="ico">📥</span>匯入
     </button>
-    <button type="button" class="nav-btn" id="mockNavBtn" data-tab="mock" onclick="switchTab('mock')" style="display:none;">
+    <button type="button" class="nav-btn" id="mockNavBtn" data-tab="mock" onclick="switchTab('mock')">
       <span class="ico">🎯</span>模考
     </button>
     <button type="button" class="nav-btn" data-tab="grades" onclick="switchTab('grades')">
@@ -1597,10 +1635,10 @@
       const importNav = document.getElementById("importNavBtn");
       if (importNav) importNav.style.display = isTeacherMode ? "" : "none";
       if (!isTeacherMode && document.getElementById("tab-import").classList.contains("active")) switchTab("home");
-      const mockNav = document.getElementById("mockNavBtn");
-      if (mockNav) mockNav.style.display = isTeacherMode ? "" : "none";
-      if (!isTeacherMode && document.getElementById("tab-mock").classList.contains("active")) switchTab("home");
-      if (isTeacherMode) renderMockAll();
+      const mockTeacherWrap = document.getElementById("mockTeacherWrap");
+      if (mockTeacherWrap) mockTeacherWrap.style.display = isTeacherMode ? "" : "none";
+      renderStudentMockForm();
+      if (isTeacherMode) { renderMockAll(); setTimeout(loadMockInbox, 400); }
       renderStudentRoster();
       renderTermOptionsEditor();
       renderScheduleList();
@@ -1830,7 +1868,7 @@
         const rows = await res.json();
         const imported = JSON.parse(localStorage.getItem("importedInbox")||"[]");
         let merged=false; rows.forEach(r=>{if(!r[7])return;const stu=studentGradeStore.find(x=>x.studentName===r[1]);const ex=stu&&stu.exams.find(e=>e.term===r[2]);if(ex&&!ex.proofUrl){ex.proofUrl=r[7];merged=true;}}); if(merged){renderTeacherGradeOverview();saveAllDataToStorage(false);}
-        const real = rows.filter(r => r[1] && r[1] !== "系統測試" && r[2] !== "值日生銷次" && !String(r[2]).includes("遊戲排行榜") && !imported.includes(r[0]+"|"+r[1])); gradeInboxRows = real;
+        const real = rows.filter(r => r[1] && r[1] !== "系統測試" && r[2] !== "值日生銷次" && !String(r[2]).includes("遊戲排行榜") && !isMockInboxRow(r) && !imported.includes(r[0]+"|"+r[1])); gradeInboxRows = real;
         el.innerHTML = real.length ? real.slice().reverse().map(r =>
           `<div style="padding:6px 0;border-bottom:1px solid #eee;">${new Date(r[0]).toLocaleString("zh-TW")}｜<b>${r[1]}</b>｜${r[2]}｜總分 ${r[4]}｜${r[5]}${r[7] ? `｜<a href="${r[7]}" target="_blank">📷 成績證明</a>` : ""}</div>`).join("")
           : "目前沒有學生送出的成績";
@@ -2437,8 +2475,66 @@
         if(mockExamStore.exams.some(ex=>ex.id===cur)) sel.value=cur;
         else sel.value=mockExamStore.exams[mockExamStore.exams.length-1].id;
       }
+      const pdfSel=document.getElementById("mockPdfExamSelect");
+      if(pdfSel){const pv=pdfSel.value;
+        pdfSel.innerHTML='<option value="ALL">全部模擬考彙出</option>'+mockExamStore.exams.map(ex=>`<option value="${ex.id}">${escHtml(ex.name)}</option>`).join("");
+        if([...pdfSel.options].some(o=>o.value===pv))pdfSel.value=pv;}
+      renderStudentMockForm();
       renderMockEntry();
       renderMockSummary();
+    }
+    async function exportMockPDF(){
+      if(!isTeacherMode){alert("僅導師模式可下載模考 PDF。");return;}
+      const selVal=document.getElementById("mockPdfExamSelect")?.value||"ALL";
+      const examIdxs=mockExamStore.exams.map((ex,i)=>i).filter(i=>selVal==="ALL"||mockExamStore.exams[i].id===selVal);
+      if(!examIdxs.length){alert("尚無模擬考資料。");return;}
+      const names=mockStudentNames();
+      const rows=[];let grand=0;
+      examIdxs.forEach(examIdx=>{
+        const ex=mockExamStore.exams[examIdx];
+        names.forEach(name=>{
+          const r=calcMockStudent(name,examIdx);
+          if(!r.subjects.some(x=>x.level)&&!r.classRank&&!r.schoolRank)return;
+          grand+=r.total;rows.push({examName:ex.name,...r});
+        });
+      });
+      if(!rows.length){alert("尚無模考成績可彙出。");return;}
+      const head=MOCK_SUBJECTS.map(([,l])=>`<th>${l}</th>`).join("");
+      const rowHtml=rows.map((r,i)=>{
+        const cells=r.subjects.map(x=>x.level?(x.isEnrolled?`<td style="background:#fef3c7;font-weight:800;">★${x.level}</td>`:`<td style="color:#999;">${x.level}</td>`):"<td>-</td>").join("");
+        const details=r.subjects.filter(x=>x.level&&x.isEnrolled&&(x.levelBonus||x.progressBonus)).map(x=>`${x.label} ${x.level}：單科 +$${x.levelBonus}${x.progressBonus?`、進步 ${x.diff} 等級 +$${x.progressBonus}`:""}`)
+          .concat(r.rankDetails).join("；")||"無獎項";
+        return `<tr><td>${i+1}</td><td>${escHtml(r.studentName)}<br><span style="font-size:11px;">${escHtml(r.examName)}</span></td>${cells}<td>${r.classRank||"-"}</td><td>${r.schoolRank||"-"}</td><td style="text-align:left;font-size:12px;">核對明細：${details}</td><td><b>$${r.total}</b></td></tr>`;
+      });
+      const perPage=8;let pagesHtml="";
+      const rangeText=selVal==="ALL"?mockExamStore.exams.map(e=>e.name).join("～"):(mockExamStore.exams.find(e=>e.id===selVal)||{}).name;
+      for(let start=0;start<rowHtml.length;start+=perPage){
+        const isLast=start+perPage>=rowHtml.length;
+        pagesHtml+=`<div style="font-family:'Microsoft JhengHei',sans-serif;padding:24px;background:#fff;width:1100px;">
+        <h2 style="text-align:center;">文鼎國三班 模擬考成績與獎學金彙整</h2>
+        <p>${escHtml(rangeText||"")}｜★黃底＝有補習科目（才算單科獎金）｜匯出日期：${new Date().toLocaleDateString("zh-TW")}｜第 ${start+1}–${Math.min(start+perPage,rowHtml.length)} 筆（共 ${rowHtml.length} 筆）</p>
+        <table style="width:100%;border-collapse:collapse;font-size:13px;"><style>th,td{border:1px solid #999;padding:6px;text-align:center;}th{background:#eef2ff;}</style>
+        <tr><th>#</th><th>姓名</th>${head}<th>班排</th><th>校排</th><th>獎金計算明細（單科／進步／排名）</th><th>總額</th></tr>${rowHtml.slice(start,start+perPage).join("")}</table>
+        ${isLast?`<div style="text-align:right;font-size:16px;font-weight:700;margin-top:12px;">全班應發總額：$${grand}</div>`:""}</div>`;
+      }
+      const box=document.createElement("div");
+      box.innerHTML=pagesHtml;box.style.cssText="position:fixed;left:-9999px;top:0;";document.body.appendChild(box);
+      try{
+        const load=src=>new Promise((res,rej)=>{const sc=document.createElement("script");sc.src=src;sc.onload=res;sc.onerror=rej;document.head.appendChild(sc);});
+        if(!window.html2canvas)await load("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
+        if(!window.jspdf)await load("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+        const pdf=new window.jspdf.jsPDF({orientation:"landscape",unit:"mm",format:"a4"});
+        const kids=box.children;
+        for(let i=0;i<kids.length;i++){
+          const canvas=await html2canvas(kids[i],{scale:2});
+          if(i>0)pdf.addPage();
+          const imgH=Math.min(210,canvas.height*297/canvas.width);
+          const imgW=imgH*canvas.width/canvas.height;
+          pdf.addImage(canvas.toDataURL("image/jpeg",0.92),"JPEG",(297-imgW)/2,0,imgW,imgH);
+        }
+        pdf.save("文鼎國三班_模擬考成績獎學金彙整_"+new Date().toISOString().slice(0,10)+".pdf");
+      }catch(e){alert("PDF 下載失敗："+e.message);}
+      box.remove();
     }
     function addMockExam(){
       if(!isTeacherMode){alert("僅導師模式可操作。");return;}
@@ -2580,7 +2676,7 @@
             }).concat([
               r.classRank?`班排第 ${r.classRank} 名${r.classRankBonus?`：+$${r.classRankBonus}`:"（無排名獎）"}`:"班排 -",
               r.schoolRank?`校排第 ${r.schoolRank} 名${r.schoolRankBonus?`：+$${r.schoolRankBonus}`:"（無排名獎）"}`:"校排 -"
-            ]).join("<br/>")}<br/><button type="button" class="btn-ghost" style="margin-top:6px;" onclick="editMockStudent('${ex.id}','${escHtml(r.studentName).replace(/'/g,"\\'")}')">✏️ 修改這位學生的等級／排名</button></div>
+            ]).join("<br/>")}${(()=>{const _rec=mockRecord(r.studentName,ex.id);return _rec&&_rec.proofUrl?`<br/><a href="${_rec.proofUrl}" target="_blank">📷 查看</a>`:"";})()}<br/><button type="button" class="btn-ghost" style="margin-top:6px;" onclick="editMockStudent('${ex.id}','${escHtml(r.studentName).replace(/'/g,"\\'")}')">✏️ 修改這位學生的等級／排名</button></div>
           </details>`).join(""):'<p style="color:var(--muted);font-size:13px;">尚未填等級。</p>';
         return `<details data-mock-exam="${ex.id}"${openExams.has(ex.id)?" open":""} style="border:1px solid #bbf7d0;border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#f0fdf4;">
           <summary style="cursor:pointer;list-style:none;"><strong>🎯 ${escHtml(ex.name)} 獎學金彙整</strong> <span style="font-size:12px;color:#0369a1;">▶ 點開看 ${rows.length} 人明細（全班應發 $${grand}）</span></summary>
@@ -2659,6 +2755,147 @@
       renderMockAll();saveAllDataToStorage(false);
       document.getElementById("importMockResult").textContent=`✅ 模擬考匯入完成：新增 ${added} 筆、更新 ${updated} 筆、略過 ${skipped} 筆${skippedNames.size?`（對不到名單：${[...skippedNames].join("、")}）`:""}，已同步雲端。到下方「🎯 模考」頁看獎學金彙整。`;
     }
+
+    // ===== 學生端模考輸入＋證明（走同一收件匣，examType=mock 區分）=====
+    function isMockInboxRow(r){ return String(r[2]||"").startsWith("模考｜") || String(r[6]||"").includes("examType=mock"); }
+    let studentMockProofs=[];
+    let studentMockSubmitting=false;
+    function renderStudentMockForm(){
+      const sel=document.getElementById("studentMockExamSelect");
+      const box=document.getElementById("studentMockLevels");
+      if(!sel||!box)return;
+      const cur=sel.value;
+      sel.innerHTML=mockExamStore.exams.map(ex=>`<option value="${escHtml(ex.name)}">${escHtml(ex.name)}</option>`).join("")+'<option value="__custom">其他（自己填名稱）</option>';
+      if([...sel.options].some(o=>o.value===cur))sel.value=cur;
+      else if(mockExamStore.exams.length)sel.value=mockExamStore.exams[mockExamStore.exams.length-1].name;
+      else sel.value="__custom";
+      document.getElementById("studentMockExamCustom").style.display=sel.value==="__custom"?"":"none";
+      if(!box.children.length){
+        box.innerHTML=MOCK_SUBJECTS.map(([key,label])=>`<div class="form-group" style="margin-bottom:0;"><label>${label}等級</label>
+          <select id="studentMockLevel-${key}" style="width:100%;"><option value="">-（沒考）</option>${[...MOCK_LEVELS].reverse().map(l=>`<option value="${l}">${l}</option>`).join("")}</select></div>`).join("");
+      }
+    }
+    async function handleStudentMockProofs(files){
+      studentMockProofs=[];
+      const prev=document.getElementById("studentMockProofPreview");
+      prev.textContent="照片處理中…";
+      for(const f of [...files]){
+        try{
+          const dataUrl=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f);});
+          const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=dataUrl;});
+          const scale=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight));
+          const c=document.createElement("canvas");
+          c.width=Math.round(img.naturalWidth*scale);c.height=Math.round(img.naturalHeight*scale);
+          c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+          studentMockProofs.push({name:f.name,dataUrl:c.toDataURL("image/jpeg",0.85)});
+        }catch(e){}
+      }
+      prev.innerHTML=studentMockProofs.length?`已選 ${studentMockProofs.length} 張證明照片：${studentMockProofs.map(p=>escHtml(p.name)).join("、")}`:"<span style='color:#dc2626;'>照片讀取失敗，請重新選擇。</span>";
+    }
+    async function combineStudentMockProofs(){
+      const usable=studentMockProofs.filter(x=>x.dataUrl);
+      if(!usable.length)return "";
+      if(usable.length===1)return usable[0].dataUrl.split(",")[1]||"";
+      const images=await Promise.all(usable.map(x=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=x.dataUrl;})));
+      const width=Math.min(1200,Math.max(...images.map(i=>i.naturalWidth||1200)));
+      const heights=images.map(i=>Math.round(width*i.naturalHeight/i.naturalWidth));
+      const c=document.createElement("canvas");c.width=width;c.height=heights.reduce((a,b)=>a+b,0);
+      const ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);
+      let y=0;images.forEach((img,i)=>{ctx.drawImage(img,0,y,width,heights[i]);y+=heights[i];});
+      return c.toDataURL("image/jpeg",0.82).split(",")[1]||"";
+    }
+    async function submitStudentMock(){
+      if(studentMockSubmitting)return;
+      const name=document.getElementById("studentMockName").value.trim();
+      const selVal=document.getElementById("studentMockExamSelect").value;
+      const examName=(selVal==="__custom"?document.getElementById("studentMockExamCustom").value:selVal).trim();
+      const result=document.getElementById("studentMockResult");
+      if(!name){alert("請填寫學生姓名！");return;}
+      if(!examName){alert("請選擇或填寫模擬考名稱！");return;}
+      const levels={};
+      MOCK_SUBJECTS.forEach(([key])=>{const v=document.getElementById("studentMockLevel-"+key).value;if(v)levels[key]=v;});
+      const crRaw=document.getElementById("studentMockClassRank").value.trim();
+      const srRaw=document.getElementById("studentMockSchoolRank").value.trim();
+      const cr=Number(crRaw),sr=Number(srRaw);
+      if((crRaw!==""&&!(Number.isInteger(cr)&&cr>0))||(srRaw!==""&&!(Number.isInteger(sr)&&sr>0))){alert("班排／校排請填正整數，沒填留空白。");return;}
+      if(!Object.keys(levels).length&&!crRaw&&!srRaw){alert("請至少填一科等級或排名！");return;}
+      const summary=MOCK_SUBJECTS.map(([k,l])=>`${l} ${levels[k]||"-"}`).join("、")+`｜班排 ${crRaw||"-"}、校排 ${srRaw||"-"}｜證明 ${studentMockProofs.length} 張`;
+      if(!confirm(`確定送出嗎？\n${name}｜${examName}\n${summary}`))return;
+      studentMockSubmitting=true;
+      const btn=document.getElementById("studentMockSubmitBtn");
+      btn.disabled=true;btn.textContent="送出中，請稍候…";
+      try{
+        await fetch(GRADE_INBOX_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},
+          body:JSON.stringify({name,exam:"模考｜"+examName,subjects:JSON.stringify(levels),total:"",
+            rank:`班排${crRaw||0}/校排${srRaw||0}`,note:"examType=mock",proof:await combineStudentMockProofs()})});
+        result.innerHTML=`✅ 已送出！${escHtml(name)}「${escHtml(examName)}」模考成績${studentMockProofs.length?"與證明照片":""}已送到導師收件匣，待導師確認匯入。請勿重複送出。`;
+        studentMockProofs=[];document.getElementById("studentMockProofInput").value="";
+        document.getElementById("studentMockProofPreview").innerHTML="";
+      }catch(e){
+        result.innerHTML="<span style='color:#dc2626;'>❌ 送出失敗，請檢查網路後再送一次。</span>";
+      }finally{
+        studentMockSubmitting=false;btn.disabled=false;btn.textContent="📤 送出模擬考成績與證明";
+      }
+    }
+    // 導師模考收件匣
+    let mockInboxRows=[];
+    function parseMockInboxRow(r){
+      let levels={};try{levels=JSON.parse(r[3]||"{}");}catch(e){}
+      const clean={};MOCK_SUBJECTS.forEach(([k])=>{const v=normalizeMockLevel(levels[k]);if(v)clean[k]=v;});
+      const m=String(r[5]||"").match(/班排(\d+)\/校排(\d+)/);
+      return {time:r[0],name:r[1],examName:String(r[2]||"").replace(/^模考｜/,""),levels:clean,
+        classRank:m?Number(m[1]):0,schoolRank:m?Number(m[2]):0,proofUrl:r[7]||""};
+    }
+    async function loadMockInbox(){
+      const el=document.getElementById("mockInboxList");
+      if(!el)return;
+      try{
+        const res=await fetch(GRADE_INBOX_URL+"?t="+Date.now());
+        const rows=await res.json();
+        const imported=JSON.parse(localStorage.getItem("importedMockInbox")||"[]");
+        mockInboxRows=rows.filter(r=>r[1]&&isMockInboxRow(r)&&!imported.includes(r[0]+"|"+r[1]));
+        el.innerHTML=mockInboxRows.length?mockInboxRows.slice().reverse().map((r,i)=>{
+          const p=parseMockInboxRow(r);
+          const lv=MOCK_SUBJECTS.map(([k,l])=>`${l} ${p.levels[k]||"-"}`).join("、");
+          return `<div style="padding:6px 0;border-bottom:1px solid #eee;">${new Date(r[0]).toLocaleString("zh-TW")}｜<b>${escHtml(p.name)}</b>｜${escHtml(p.examName)}｜${lv}｜班排 ${p.classRank||"-"}、校排 ${p.schoolRank||"-"}${p.proofUrl?`｜<a href="${p.proofUrl}" target="_blank">📷 查看</a>`:""} <button type="button" class="btn-ghost" onclick="importMockInboxOne(${mockInboxRows.length-1-i})">匯入這筆</button></div>`;
+        }).join(""):"目前沒有學生送出的模考成績";
+      }catch(e){el.textContent="讀取失敗，請按重新整理";}
+    }
+    function applyMockInboxRow(r){
+      const p=parseMockInboxRow(r);
+      let exam=mockExamStore.exams.find(e=>e.name===p.examName);
+      if(!exam){exam={id:"mock-"+Date.now()+"-"+mockExamStore.exams.length,name:p.examName};mockExamStore.exams.push(exam);}
+      const rec={studentName:p.name,examId:exam.id,levels:p.levels,classRank:p.classRank,schoolRank:p.schoolRank,proofUrl:p.proofUrl};
+      const idx=mockExamStore.records.findIndex(x=>x.studentName===p.name&&x.examId===exam.id);
+      if(idx>=0)mockExamStore.records[idx]={...mockExamStore.records[idx],...rec};
+      else mockExamStore.records.push(rec);
+    }
+    function markMockInboxImported(rowsToMark){
+      const imported=JSON.parse(localStorage.getItem("importedMockInbox")||"[]");
+      rowsToMark.forEach(r=>imported.push(r[0]+"|"+r[1]));
+      localStorage.setItem("importedMockInbox",JSON.stringify(imported));
+    }
+    async function importMockInboxOne(i){
+      if(!isTeacherMode){alert("僅導師模式可匯入。");return;}
+      const r=mockInboxRows[i];if(!r)return;
+      const p=parseMockInboxRow(r);
+      if(!confirm(`確定匯入 ${p.name}「${p.examName}」模考成績嗎？同生同次已有資料會覆蓋。`))return;
+      applyMockInboxRow(r);markMockInboxImported([r]);
+      renderMockAll();saveAllDataToStorage(false);loadMockInbox();
+      alert("已匯入模考彙整並同步雲端。");
+    }
+    async function importMockInbox(){
+      if(!isTeacherMode){alert("僅導師模式可匯入。");return;}
+      if(!mockInboxRows.length)await loadMockInbox();
+      if(!mockInboxRows.length){alert("目前沒有待匯入的模考成績。");return;}
+      if(!confirm(`確定全部匯入 ${mockInboxRows.length} 筆模考成績嗎？同生同次已有資料會覆蓋。`))return;
+      mockInboxRows.forEach(applyMockInboxRow);
+      const count=mockInboxRows.length;
+      markMockInboxImported(mockInboxRows);mockInboxRows=[];
+      renderMockAll();saveAllDataToStorage(false);loadMockInbox();
+      alert(`已匯入 ${count} 筆模考成績到彙整並同步雲端。`);
+    }
+
 
     function switchTab(tabId) {
       document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
