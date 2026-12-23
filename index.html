@@ -4673,7 +4673,10 @@
 
     async function downloadClassReportCardPdf() {
       if (!isTeacherMode) { alert("僅導師模式可下載全班成績 PDF。"); return; }
-      const semesters=[["上學期","上學期"],["下學期","下學期"]];
+      // 期別實際命名為「115學年 第1學期/第2學期 第N次段考」，標籤顯示上/下學期；只輸出有成績的學期，避免空白頁誤認沒成績
+      const semestersAll=[["上學期","第1學期"],["下學期","第2學期"]];
+      const semesters=semestersAll.filter(([,key])=>studentGradeStore.some(stu=>(stu.exams||[]).some(e=>String(e.term||"").includes(key))));
+      if(!semesters.length) semesters.push(...semestersAll);
       let pagesHtml="";
       for(const [label,key] of semesters){
        for(let chunkStart=0; chunkStart<Math.max(1,studentGradeStore.length); chunkStart+=25){
