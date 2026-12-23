@@ -1309,6 +1309,7 @@
           <option value="大業國中">大業國中</option>
         </select>
         <label>班級</label><input type="text" id="rosterClass" placeholder="例：208" />
+        <label>補習科目</label><input type="text" id="rosterSubjects" placeholder="例：英1K、數A、自" />
         <label style="display:block;margin-top:12px;">週一至週六課表</label>
         <div style="overflow-x:auto;">
         <table style="width:100%;min-width:640px;border-collapse:collapse;margin:6px 0 12px;text-align:center;">
@@ -1319,6 +1320,55 @@
         </div>
         <button type="button" class="btn-primary" onclick="saveStudentRoster()">儲存</button>
         <button type="button" class="btn-ghost" onclick="resetStudentRosterForm()">取消編輯</button>
+      </div>
+    </section>
+
+
+    <section id="tab-import" class="tab-panel">
+      <div class="card">
+        <h2>📥 資料匯入（僅導師模式）</h2>
+        <p style="color:var(--muted);font-size:13px;line-height:1.7;">先下載範本填好，或直接從 Excel 複製整片貼上。按「預覽」確認內容沒錯，再按「確認匯入」，資料會自動同步到雲端。手寫照片請傳給 Muse 整理後再匯入。</p>
+      </div>
+
+      <div class="card">
+        <div class="section-title">🧑‍🎓 學生名單匯入 <span class="tag blue">姓名・學校・班級・補習科目</span></div>
+        <p style="font-size:13px;color:var(--muted);line-height:1.7;">欄位順序：姓名、學校、班級、補習科目（例：英1K、數A、自）。第一列可以是標題，系統會自動辨認。</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;">
+          <button type="button" class="btn-ghost" onclick="downloadImportTemplate('roster')">⬇️ 下載名單範本 CSV</button>
+          <label class="btn-ghost" style="cursor:pointer;">📂 上傳 CSV<input type="file" accept=".csv,.txt,text/csv" style="display:none;" onchange="readImportFile(this,'roster')" /></label>
+        </div>
+        <textarea id="importRosterText" rows="6" placeholder="或把 Excel 名單整片複製貼在這裡（姓名 學校 班級 補習科目）" style="width:100%;box-sizing:border-box;"></textarea>
+        <div style="margin:8px 0;font-size:13px;">
+          重複姓名時：
+          <label><input type="radio" name="importRosterDup" value="skip" checked /> 略過（保留原資料）</label>
+          <label style="margin-left:10px;"><input type="radio" name="importRosterDup" value="overwrite" /> 覆蓋更新</label>
+        </div>
+        <button type="button" class="btn-primary" onclick="previewRosterImport()">🔍 預覽名單</button>
+        <div id="importRosterPreview" style="margin-top:10px;"></div>
+        <button type="button" class="btn-primary" id="importRosterConfirmBtn" style="display:none;margin-top:10px;background:#16a34a;" onclick="confirmRosterImport()">✅ 確認匯入名單</button>
+        <div id="importRosterResult" style="margin-top:8px;font-size:13.5px;font-weight:700;"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">🧮 歷次成績匯入 <span class="tag amber">可一次匯入多位學生、多個考試</span></div>
+        <p style="font-size:13px;color:var(--muted);line-height:1.7;">欄位順序：姓名、考試名稱、國文、英文、數學、自然、公民、歷史、地理、班排、校排、補習科目。考試名稱例：115學年 第1學期 第1次段考。沒考的科目留空白；補習科目留空白會自動用名單的補習科目。建議先匯入名單再匯入成績。</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;">
+          <button type="button" class="btn-ghost" onclick="downloadImportTemplate('grades')">⬇️ 下載成績範本 CSV</button>
+          <label class="btn-ghost" style="cursor:pointer;">📂 上傳 CSV<input type="file" accept=".csv,.txt,text/csv" style="display:none;" onchange="readImportFile(this,'grades')" /></label>
+        </div>
+        <textarea id="importGradesText" rows="6" placeholder="或把 Excel 成績整片複製貼在這裡（姓名 考試名稱 國文 英文 數學 自然 公民 歷史 地理 班排 校排 補習科目）" style="width:100%;box-sizing:border-box;"></textarea>
+        <div style="margin:8px 0;font-size:13px;line-height:2;">
+          姓名對不到名單時：
+          <label><input type="radio" name="importGradesUnknown" value="skip" checked /> 略過並列出警告</label>
+          <label style="margin-left:10px;"><input type="radio" name="importGradesUnknown" value="include" /> 一併匯入</label><br/>
+          同一位學生同一次考試已有成績時：
+          <label><input type="radio" name="importGradesDup" value="overwrite" checked /> 覆蓋更新</label>
+          <label style="margin-left:10px;"><input type="radio" name="importGradesDup" value="skip" /> 略過</label>
+        </div>
+        <button type="button" class="btn-primary" onclick="previewGradesImport()">🔍 預覽成績</button>
+        <div id="importGradesPreview" style="margin-top:10px;"></div>
+        <button type="button" class="btn-primary" id="importGradesConfirmBtn" style="display:none;margin-top:10px;background:#16a34a;" onclick="confirmGradesImport()">✅ 確認匯入成績</button>
+        <div id="importGradesResult" style="margin-top:8px;font-size:13.5px;font-weight:700;"></div>
       </div>
     </section>
 
@@ -1409,6 +1459,9 @@
     <button type="button" class="nav-btn" id="studentsNavBtn" data-tab="students" onclick="switchTab('students')" style="display:none;">
       <span class="ico">🧑‍🎓</span>名單
     </button>
+    <button type="button" class="nav-btn" id="importNavBtn" data-tab="import" onclick="switchTab('import')" style="display:none;">
+      <span class="ico">📥</span>匯入
+    </button>
     <button type="button" class="nav-btn" data-tab="grades" onclick="switchTab('grades')">
       <span class="ico">🧮</span>成績
     </button>
@@ -1480,6 +1533,9 @@
       const studentsNav = document.getElementById("studentsNavBtn");
       if (studentsNav) studentsNav.style.display = isTeacherMode ? "" : "none";
       if (!isTeacherMode && document.getElementById("tab-students").classList.contains("active")) switchTab("home");
+      const importNav = document.getElementById("importNavBtn");
+      if (importNav) importNav.style.display = isTeacherMode ? "" : "none";
+      if (!isTeacherMode && document.getElementById("tab-import").classList.contains("active")) switchTab("home");
       renderStudentRoster();
       renderTermOptionsEditor();
       renderScheduleList();
@@ -1994,7 +2050,7 @@
         const cap=k[0].toUpperCase()+k.slice(1);
         schedule[k]={time:document.getElementById("rosterTime"+cap).value.trim(),course:document.getElementById("rosterCourse"+cap).value.trim()};
       });
-      const data={name,school:document.getElementById("rosterSchool").value.trim(),className:document.getElementById("rosterClass").value.trim(),schedule};
+      const data={name,school:document.getElementById("rosterSchool").value.trim(),className:document.getElementById("rosterClass").value.trim(),subjects:document.getElementById("rosterSubjects").value.trim(),schedule};
       if(editingRosterId){const i=studentRoster.findIndex(st=>st.id===editingRosterId); if(i>=0) studentRoster[i]={id:editingRosterId,...data};}
       else studentRoster.push({id:Date.now(),...data});
       resetStudentRosterForm(); renderStudentRoster(); saveAllDataToStorage(false);
@@ -2003,7 +2059,7 @@
       const st=studentRoster.find(x=>x.id===id); if(!st) return;
       editingRosterId=id;
       document.getElementById("rosterFormTitle").textContent="編輯學生："+st.name;
-      rosterName.value=st.name||""; rosterSchool.value=st.school||""; rosterClass.value=st.className||st.classSeat||"";
+      rosterName.value=st.name||""; rosterSchool.value=st.school||""; rosterClass.value=st.className||st.classSeat||""; rosterSubjects.value=st.subjects||"";
       ROSTER_DAYS.forEach(([k])=>{
         const cap=k[0].toUpperCase()+k.slice(1);
         const d=(st.schedule&&st.schedule[k])||{};
@@ -2021,9 +2077,172 @@
     function resetStudentRosterForm(){
       editingRosterId=null;
       document.getElementById("rosterFormTitle").textContent="學生建檔";
-      ["rosterName","rosterSchool","rosterClass"].forEach(id=>document.getElementById(id).value="");
+      ["rosterName","rosterSchool","rosterClass","rosterSubjects"].forEach(id=>document.getElementById(id).value="");
       ROSTER_DAYS.forEach(([k])=>{const cap=k[0].toUpperCase()+k.slice(1);
         document.getElementById("rosterTime"+cap).value="";document.getElementById("rosterCourse"+cap).value="";});
+    }
+
+
+    // ===== 資料匯入（導師模式）：名單與歷次成績 CSV / Excel 貼上 =====
+    let pendingRosterImport = null;
+    let pendingGradesImport = null;
+    const IMPORT_SUBJECT_ALIASES = {chinese:["國文","國"],english:["英文","英"],math:["數學","數"],science:["自然","自","理化","生物"],civics:["公民","公"],history:["歷史","歷"],geography:["地理","地"]};
+    function parseImportTable(text){
+      const lines=String(text||"").replace(/^\uFEFF/,"").split(/\r?\n/).filter(l=>l.trim()!=="");
+      if(!lines.length) return [];
+      const delim=lines[0].includes("\t")?"\t":",";
+      return lines.map(line=>{
+        const cells=[];let cur="",inQ=false;
+        for(let i=0;i<line.length;i++){const c=line[i];
+          if(inQ){if(c==='"'){if(line[i+1]==='"'){cur+='"';i++;}else inQ=false;}else cur+=c;}
+          else if(c==='"') inQ=true;
+          else if(c===delim){cells.push(cur.trim());cur="";}
+          else cur+=c;}
+        cells.push(cur.trim());return cells;
+      });
+    }
+    function importHeaderMap(headerRow, aliases){
+      const map={};let found=false;
+      headerRow.forEach((h,i)=>{const key=String(h).replace(/\s/g,"");
+        for(const field in aliases){if(aliases[field].includes(key)){map[field]=i;found=true;}}});
+      return found?map:null;
+    }
+    function readImportFile(input,kind){
+      const f=input.files&&input.files[0];if(!f)return;
+      const reader=new FileReader();
+      reader.onload=()=>{document.getElementById(kind==="roster"?"importRosterText":"importGradesText").value=String(reader.result||"");alert("檔案已讀取，請按「預覽」確認內容。");};
+      reader.readAsText(f,"UTF-8");input.value="";
+    }
+    function downloadImportTemplate(kind){
+      const csv=kind==="roster"
+        ?"姓名,學校,班級,補習科目\n王小明,黎明國中,101,\"英1K、數A、自\"\n陳小華,惠文國中,102,\"數B、自\"\n"
+        :"姓名,考試名稱,國文,英文,數學,自然,公民,歷史,地理,班排,校排,補習科目\n王小明,115學年 第1學期 第1次段考,85,90,78,82,88,80,86,5,60,\"英、數、自\"\n王小明,115學年 第1學期 第2次段考,88,92,84,85,90,83,87,3,42,\"英、數、自\"\n";
+      const a=document.createElement("a");
+      a.href=URL.createObjectURL(new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"}));
+      a.download=kind==="roster"?"學生名單匯入範本.csv":"歷次成績匯入範本.csv";a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+    }
+    function enrolledFromSubjectsText(text){
+      const t=String(text||"");const out=[];
+      for(const key in IMPORT_SUBJECT_ALIASES){if(IMPORT_SUBJECT_ALIASES[key].some(a=>t.includes(a)))out.push(key);}
+      return out;
+    }
+    function previewRosterImport(){
+      if(!isTeacherMode){alert("僅導師模式可匯入。");return;}
+      const rows=parseImportTable(document.getElementById("importRosterText").value);
+      const box=document.getElementById("importRosterPreview");
+      document.getElementById("importRosterResult").textContent="";
+      if(!rows.length){box.innerHTML='<p style="color:#dc2626;">沒有資料，請先上傳 CSV 或貼上 Excel 內容。</p>';return;}
+      const map=importHeaderMap(rows[0],{name:["姓名"],school:["學校"],className:["班級","班"],subjects:["補習科目","科目"]});
+      const dataRows=map?rows.slice(1):rows;
+      const idx=map||{name:0,school:1,className:2,subjects:3};
+      const existing=new Set(studentRoster.map(s=>s.name));
+      const seen=new Set();const parsed=[];const problems=[];
+      dataRows.forEach((r,i)=>{
+        const name=(r[idx.name]||"").trim();
+        if(!name){problems.push(`第 ${i+1} 列沒有姓名，已略過`);return;}
+        const dup=existing.has(name)||seen.has(name);seen.add(name);
+        parsed.push({name,school:(r[idx.school]||"").trim(),className:(r[idx.className]||"").trim(),subjects:(r[idx.subjects]||"").trim(),dup});
+      });
+      pendingRosterImport=parsed;
+      const dupCount=parsed.filter(p=>p.dup).length;
+      box.innerHTML=`<p style="font-size:13.5px;">共讀到 <b>${parsed.length}</b> 位學生${dupCount?`，其中 <b style="color:#d97706;">${dupCount} 位姓名已存在</b>（依上方選擇略過或覆蓋）`:""}。確認無誤再按下方綠色「確認匯入名單」。</p>`
+        +(problems.length?`<p style="color:#dc2626;font-size:13px;">⚠️ ${problems.map(escHtml).join("；")}</p>`:"")
+        +`<div style="overflow-x:auto;max-height:320px;overflow-y:auto;"><table style="width:100%;border-collapse:collapse;font-size:13px;min-width:480px;">
+          <tr>${["姓名","學校","班級","補習科目","狀態"].map(h=>`<th style="padding:6px;border:1px solid var(--border);background:#f8fafc;">${h}</th>`).join("")}</tr>
+          ${parsed.map(p=>`<tr${p.dup?' style="background:#fffbeb;"':""}>${[p.name,p.school,p.className,p.subjects].map(v=>`<td style="padding:6px;border:1px solid var(--border);">${escHtml(v)||"-"}</td>`).join("")}<td style="padding:6px;border:1px solid var(--border);">${p.dup?"⚠️ 已存在":"新增"}</td></tr>`).join("")}
+          </table></div>`;
+      document.getElementById("importRosterConfirmBtn").style.display=parsed.length?"":"none";
+    }
+    function confirmRosterImport(){
+      if(!isTeacherMode||!pendingRosterImport||!pendingRosterImport.length){alert("請先預覽名單。");return;}
+      const mode=document.querySelector('input[name="importRosterDup"]:checked').value;
+      if(!confirm(`確定匯入 ${pendingRosterImport.length} 位學生名單嗎？重複姓名將${mode==="overwrite"?"覆蓋更新":"略過"}。`))return;
+      let added=0,updated=0,skipped=0;
+      pendingRosterImport.forEach(p=>{
+        const i=studentRoster.findIndex(s=>s.name===p.name);
+        if(i>=0){
+          if(mode==="overwrite"){studentRoster[i]={...studentRoster[i],school:p.school||studentRoster[i].school||"",className:p.className||studentRoster[i].className||"",subjects:p.subjects||studentRoster[i].subjects||""};updated++;}
+          else skipped++;
+        }else{studentRoster.push({id:Date.now()+added,name:p.name,school:p.school,className:p.className,subjects:p.subjects,schedule:{}});added++;}
+      });
+      pendingRosterImport=null;
+      document.getElementById("importRosterConfirmBtn").style.display="none";
+      document.getElementById("importRosterPreview").innerHTML="";
+      document.getElementById("importRosterText").value="";
+      renderStudentRoster();saveAllDataToStorage(false);
+      document.getElementById("importRosterResult").textContent=`✅ 名單匯入完成：新增 ${added} 位、更新 ${updated} 位、略過 ${skipped} 位，已同步雲端。`;
+    }
+    function previewGradesImport(){
+      if(!isTeacherMode){alert("僅導師模式可匯入。");return;}
+      const rows=parseImportTable(document.getElementById("importGradesText").value);
+      const box=document.getElementById("importGradesPreview");
+      document.getElementById("importGradesResult").textContent="";
+      if(!rows.length){box.innerHTML='<p style="color:#dc2626;">沒有資料，請先上傳 CSV 或貼上 Excel 內容。</p>';return;}
+      const aliases={name:["姓名"],term:["考試名稱","段考期別","期別","考試"],classRank:["班排","班級排名"],schoolRank:["校排","校排名"],subjects:["補習科目","科目"]};
+      subjectKeys.forEach(k=>aliases[k]=[subjectNames[k]]);
+      const map=importHeaderMap(rows[0],aliases);
+      const dataRows=map?rows.slice(1):rows;
+      const idx=map||{name:0,term:1,chinese:2,english:3,math:4,science:5,civics:6,history:7,geography:8,classRank:9,schoolRank:10,subjects:11};
+      const rosterNames=new Set(studentRoster.map(s=>s.name));
+      const parsed=[];const problems=[];const unknown=new Set();const newTerms=new Set();
+      dataRows.forEach((r,i)=>{
+        const name=(r[idx.name]||"").trim();const term=(r[idx.term]||"").trim();
+        if(!name||!term){problems.push(`第 ${i+1} 列缺姓名或考試名稱，已略過`);return;}
+        const scores={};let bad="";
+        subjectKeys.forEach(k=>{const raw=idx[k]!=null?(r[idx[k]]||"").trim():"";
+          if(raw==="")return;const v=Number(raw);
+          if(Number.isNaN(v)||v<0||v>100)bad=subjectNames[k];else scores[k]=v;});
+        if(bad){problems.push(`第 ${i+1} 列「${name}」${bad}分數不正確，已略過`);return;}
+        if(!Object.keys(scores).length){problems.push(`第 ${i+1} 列「${name}」沒有任何分數，已略過`);return;}
+        const cr=Number((r[idx.classRank]||"").trim()),sr=Number((r[idx.schoolRank]||"").trim());
+        if(!rosterNames.has(name))unknown.add(name);
+        if(!examTermOptions.includes(term))newTerms.add(term);
+        const stu=studentGradeStore.find(s=>s.studentName===name);
+        const dupExam=!!(stu&&stu.exams.some(e=>e.term===term));
+        parsed.push({name,term,scores,classRank:cr>0?cr:0,schoolRank:sr>0?sr:0,
+          subjectsText:idx.subjects!=null?(r[idx.subjects]||"").trim():"",unknown:!rosterNames.has(name),dupExam});
+      });
+      pendingGradesImport=parsed;
+      const terms=[...new Set(parsed.map(p=>p.term))];
+      box.innerHTML=`<p style="font-size:13.5px;">共讀到 <b>${parsed.length}</b> 筆成績、<b>${new Set(parsed.map(p=>p.name)).size}</b> 位學生、<b>${terms.length}</b> 次考試（${terms.map(escHtml).join("、")}）。確認無誤再按下方綠色「確認匯入成績」。</p>`
+        +(unknown.size?`<p style="color:#d97706;font-size:13px;font-weight:700;">⚠️ 以下姓名對不到學生名單：${[...unknown].map(escHtml).join("、")}（依上方選擇略過或一併匯入，建議先匯入名單）</p>`:"")
+        +(newTerms.size?`<p style="font-size:13px;color:var(--muted);">新考試名稱將自動加入期別選單：${[...newTerms].map(escHtml).join("、")}</p>`:"")
+        +(problems.length?`<p style="color:#dc2626;font-size:13px;">⚠️ ${problems.map(escHtml).join("；")}</p>`:"")
+        +`<div style="overflow-x:auto;max-height:360px;overflow-y:auto;"><table style="width:100%;border-collapse:collapse;font-size:12.5px;min-width:760px;text-align:center;">
+          <tr>${["姓名","考試名稱",...subjectKeys.map(k=>subjectNames[k]),"班排","校排","狀態"].map(h=>`<th style="padding:5px;border:1px solid var(--border);background:#f8fafc;white-space:nowrap;">${h}</th>`).join("")}</tr>
+          ${parsed.map(p=>`<tr${p.unknown?' style="background:#fffbeb;"':""}><td style="padding:5px;border:1px solid var(--border);white-space:nowrap;">${escHtml(p.name)}</td><td style="padding:5px;border:1px solid var(--border);white-space:nowrap;">${escHtml(p.term)}</td>${subjectKeys.map(k=>`<td style="padding:5px;border:1px solid var(--border);">${p.scores[k]!=null?p.scores[k]:"-"}</td>`).join("")}<td style="padding:5px;border:1px solid var(--border);">${p.classRank||"-"}</td><td style="padding:5px;border:1px solid var(--border);">${p.schoolRank||"-"}</td><td style="padding:5px;border:1px solid var(--border);white-space:nowrap;">${p.unknown?"⚠️ 對不到名單":(p.dupExam?"已有成績":"新增")}</td></tr>`).join("")}
+          </table></div>`;
+      document.getElementById("importGradesConfirmBtn").style.display=parsed.length?"":"none";
+    }
+    function confirmGradesImport(){
+      if(!isTeacherMode||!pendingGradesImport||!pendingGradesImport.length){alert("請先預覽成績。");return;}
+      const unknownMode=document.querySelector('input[name="importGradesUnknown"]:checked').value;
+      const dupMode=document.querySelector('input[name="importGradesDup"]:checked').value;
+      if(!confirm(`確定匯入 ${pendingGradesImport.length} 筆歷次成績嗎？`))return;
+      let added=0,updated=0,skipped=0;const skippedNames=new Set();
+      pendingGradesImport.forEach((p,i)=>{
+        if(p.unknown&&unknownMode==="skip"){skipped++;skippedNames.add(p.name);return;}
+        if(!examTermOptions.includes(p.term))examTermOptions.push(p.term);
+        let stu=studentGradeStore.find(s=>s.studentName===p.name);
+        if(!stu){stu={studentName:p.name,consentPublic:false,exams:[]};studentGradeStore.push(stu);}
+        const roster=studentRoster.find(s=>s.name===p.name);
+        const enrolled=enrolledFromSubjectsText(p.subjectsText||(roster?roster.subjects:""));
+        const idx=stu.exams.findIndex(e=>e.term===p.term);
+        if(idx>=0&&dupMode==="skip"){skipped++;return;}
+        const rec={id:idx>=0?stu.exams[idx].id:`ex-${Date.now()}-${i}`,term:p.term,
+          enrolled:enrolled.length?enrolled:(idx>=0?(stu.exams[idx].enrolled||[]):[]),
+          scores:p.scores,classRank:p.classRank,schoolRank:p.schoolRank,
+          proofs:idx>=0?(stu.exams[idx].proofs||[]):[],
+          proofUrl:idx>=0?(stu.exams[idx].proofUrl||""):""};
+        if(idx>=0){stu.exams[idx]=rec;updated++;}else{stu.exams.push(rec);added++;}
+      });
+      pendingGradesImport=null;
+      document.getElementById("importGradesConfirmBtn").style.display="none";
+      document.getElementById("importGradesPreview").innerHTML="";
+      document.getElementById("importGradesText").value="";
+      renderTermSelect();renderTermOptionsEditor();renderTeacherGradeOverview();saveAllDataToStorage(false);
+      document.getElementById("importGradesResult").textContent=`✅ 成績匯入完成：新增 ${added} 筆、更新 ${updated} 筆、略過 ${skipped} 筆${skippedNames.size?`（對不到名單：${[...skippedNames].join("、")}）`:""}，已同步雲端。`;
     }
 
     function switchTab(tabId) {
