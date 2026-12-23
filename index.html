@@ -1723,6 +1723,30 @@
     const GRADE_INBOX_URL = "https://script.google.com/macros/s/AKfycbwj91S2AbJR6LB2ksm3tWtM2wD1FWUKKxKmPp5YPeOSGKybeSkzl8dm7CJysT5gYtDlhw/exec";
     let ghDataSha = null;
     let localEdited = false;
+    // 未儲存編輯保護：使用者動過的欄位，自動同步重畫後還原，避免下拉/輸入被洗掉
+    const dirtyFieldIds = new Set();
+    const mockDraft = {}; // examId -> {學生姓名:{科目:等級}} 未按儲存前的暫存選擇
+    document.addEventListener("input", e=>{ if(e.target && e.target.id) dirtyFieldIds.add(e.target.id); });
+    document.addEventListener("change", e=>{
+      if(e.target && e.target.id) dirtyFieldIds.add(e.target.id);
+      const sel=e.target;
+      if(sel && sel.dataset && sel.dataset.mockStudent){
+        const examId=document.getElementById("mockExamSelect")?.value;
+        if(examId){
+          mockDraft[examId]=mockDraft[examId]||{};
+          mockDraft[examId][sel.dataset.mockStudent]=mockDraft[examId][sel.dataset.mockStudent]||{};
+          mockDraft[examId][sel.dataset.mockStudent][sel.dataset.mockSubject]=sel.value;
+        }
+      }
+    });
+    function snapshotDirtyFields(){
+      const snap={};
+      dirtyFieldIds.forEach(id=>{ const el=document.getElementById(id); if(el) snap[id]={value:el.value,checked:el.checked}; });
+      return snap;
+    }
+    function restoreDirtyFields(snap){
+      Object.entries(snap).forEach(([id,v])=>{ const el=document.getElementById(id); if(el){ if(el.type==="checkbox"||el.type==="radio") el.checked=v.checked; else el.value=v.value; } });
+    }
     async function loadFromGitHub() {
       try {
         const tk = localStorage.getItem("ghSyncToken");
@@ -1750,7 +1774,9 @@
           if (data.dinnerData) dinnerData = data.dinnerData;
           if (data.mockExamStore && Array.isArray(data.mockExamStore.exams) && Array.isArray(data.mockExamStore.records)) mockExamStore = data.mockExamStore;
           if (Array.isArray(data.confirmedDutyInbox)) confirmedDutyInbox = [...new Set([...confirmedDutyInbox, ...data.confirmedDutyInbox])];
+          const dirtySnap=snapshotDirtyFields();
           renderHomeConfig(); renderScheduleList(); renderDutyList(); renderClassRules(); renderStudentRoster(); renderScholarshipPolicy(); renderMockAll();
+          restoreDirtyFields(dirtySnap);
           const el=document.getElementById("saveStatusSub"); if(el) el.textContent="已從 GitHub 同步";
         }
       } catch(e) { console.warn("GitHub 同步讀取失敗", e); }
@@ -1929,6 +1955,7 @@
     // 存檔與讀檔
     function saveAllDataToStorage(showToast = false) {
       localEdited = true;
+      dirtyFieldIds.clear();
       const payload = {
         savedAt: new Date().toLocaleString("zh-TW"),
         homeConfig,
@@ -2407,13 +2434,24 @@
       if(!confirm(`確定刪除「${ex.name}」嗎？已填的 ${cnt} 人等級會一起刪除，進步獎金也會重新計算。`))return;
       mockExamStore.exams=mockExamStore.exams.filter(e=>e.id!==id);
       mockExamStore.records=mockExamStore.records.filter(r=>r.examId!==id);
+      delete mockDraft[id];
       renderMockAll();saveAllDataToStorage(false);
     }
     function renderMockEntry(){
       const box=document.getElementById("mockEntryBox");
       const saveBtn=document.getElementById("mockSaveBtn");
       if(!box)return;
+      // 重畫前先把目前未儲存的下拉選擇存入暫存，避免自動同步重畫洗掉
+      const prevExamId=box.dataset.examId;
+      if(prevExamId){
+        document.querySelectorAll("select[data-mock-student]").forEach(sel=>{
+          mockDraft[prevExamId]=mockDraft[prevExamId]||{};
+          mockDraft[prevExamId][sel.dataset.mockStudent]=mockDraft[prevExamId][sel.dataset.mockStudent]||{};
+          mockDraft[prevExamId][sel.dataset.mockStudent][sel.dataset.mockSubject]=sel.value;
+        });
+      }
       const examId=document.getElementById("mockExamSelect").value;
+      box.dataset.examId=examId||"";
       if(!examId){box.innerHTML='<p style="color:var(--muted);font-size:13px;">先新增一次模擬考，才能填等級。</p>';saveBtn.style.display="none";return;}
       const names=mockStudentNames();
       if(!names.length){box.innerHTML='<p style="color:var(--muted);font-size:13px;">尚無學生名單，請先到「名單」建檔或「匯入」頁匯入名單，再回來填等級。</p>';saveBtn.style.display="none";return;}
@@ -2425,7 +2463,8 @@
           const rec=mockRecord(name,examId);
           const enrolled=mockEnrolledKeys(name);
           return `<tr><td style="padding:6px;border:1px solid var(--border);white-space:nowrap;text-align:left;"><strong>${escHtml(name)}</strong></td>${MOCK_SUBJECTS.map(([key,label])=>{
-            const cur=rec?normalizeMockLevel((rec.levels||{})[key]):"";
+            const draftVal=(mockDraft[examId]&&mockDraft[examId][name])?mockDraft[examId][name][key]:undefined;
+            const cur=draftVal!==undefined?normalizeMockLevel(draftVal):(rec?normalizeMockLevel((rec.levels||{})[key]):"");
             const star=enrolled.includes(key)?'<span style="color:#d97706;font-weight:700;">★</span>':"";
             return `<td style="padding:4px;border:1px solid var(--border);">${star}<select data-mock-student="${escHtml(name)}" data-mock-subject="${key}" style="width:74px;padding:5px 2px;">${levelOpts(cur)}</select></td>`;
           }).join("")}</tr>`;
@@ -2452,6 +2491,8 @@
         if(idx>=0)mockExamStore.records[idx].levels=levels;
         else mockExamStore.records.push({studentName:name,examId,levels});
       });
+      delete mockDraft[examId];
+      document.getElementById("mockEntryBox").dataset.examId="";
       renderMockAll();
       document.getElementById("mockExamSelect").value=examId;
       renderMockEntry();renderMockSummary();
