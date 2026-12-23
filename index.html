@@ -2683,7 +2683,6 @@
         const _old=mockRecord(name,examId);const _oldLv=_old?(_old.levels||{}):{};
         if(JSON.stringify(_lv)!==JSON.stringify(Object.fromEntries(Object.entries(_oldLv).filter(([,v])=>v)))||Number(_old?_old.classRank||0:0)!==_rk.classRank||Number(_old?_old.schoolRank||0:0)!==_rk.schoolRank)_preChanged++;
       });
-      if(_preChanged&&!confirm(`有 ${_preChanged} 位學生的等級／排名與已儲存內容不同，確定覆蓋儲存嗎？`))return;
       let filled=0,changed=0;
       const changedNames=[];
       Object.keys(byStudent).forEach(name=>{
@@ -4084,7 +4083,7 @@
       renderTeacherGradeOverview();
       const synced = await saveAllDataToStorage(false);
       renderTeacherGradeOverview();
-      alert(synced ? `✅ 已儲存「${studentName} - ${term}」成績修改並同步雲端，彙整與 PDF 已更新。` : `⚠️「${studentName} - ${term}」已存在這支裝置，但雲端同步未完成（可能未登入導師模式或同步鑰匙失效），重新整理前請先確認同步狀態。`);
+      const _st=document.getElementById("saveStatusSub"); if(_st) _st.textContent = synced ? `✅ 已儲存並自動同步雲端（${term}）` : "⚠️ 已存本機，雲端同步未完成，請確認導師模式/同步鑰匙";
     }
 
     function renderResultBox(studentName, exam, prevExam, settlement, consentPublic) {
