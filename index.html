@@ -1167,7 +1167,7 @@
         <div class="score-grid" id="scoreInputs"></div>
 
         <div class="rank-box">
-          <div style="font-size:13px; font-weight:700; margin-bottom:8px;">📊 段考排名（必填）</div>
+          <div style="font-size:13px; font-weight:700; margin-bottom:8px;">📊 段考排名（可留空，沒填顯示「-」）</div>
           <div class="form-row-2">
             <div class="form-group" style="margin-bottom:0;">
               <label for="classRank">班級排名</label>
@@ -3919,8 +3919,8 @@
             const el = document.getElementById(`score-${k}`);
             if (el) el.value = found.scores[k];
           });
-          document.getElementById("classRank").value = found.classRank;
-          document.getElementById("schoolRank").value = found.schoolRank;
+          document.getElementById("classRank").value = Number(found.classRank) > 0 ? found.classRank : "";
+          document.getElementById("schoolRank").value = Number(found.schoolRank) > 0 ? found.schoolRank : "";
         }
       }
       renderScoreInputs();
@@ -3953,9 +3953,10 @@
       const scores = {};
       for (const key of subjectKeys) {
         const raw = document.getElementById(`score-${key}`).value.trim();
+        if (raw === "") { scores[key] = ""; continue; } // 空白=尚未有成績，允許留空編輯其他科目
         const val = Number(raw);
-        if (raw === "" || Number.isNaN(val) || val < 0 || val > 100) {
-          alert(`請填寫「${subjectNames[key]}」分數（0～100）`);
+        if (Number.isNaN(val) || val < 0 || val > 100) {
+          alert(`「${subjectNames[key]}」分數請填 0～100，或留空`);
           document.getElementById(`score-${key}`).focus();
           return;
         }
@@ -3967,13 +3968,14 @@
       const classRank = Number(classRankRaw);
       const schoolRank = Number(schoolRankRaw);
 
-      if (!classRankRaw || Number.isNaN(classRank) || classRank < 1) {
-        alert("請填寫有效的班級排名");
+      // 排名可留空（0=未填，顯示「-」），有填才檢查
+      if (classRankRaw && (Number.isNaN(classRank) || classRank < 1)) {
+        alert("班級排名請填 1 以上，或留空");
         document.getElementById("classRank").focus();
         return;
       }
-      if (!schoolRankRaw || Number.isNaN(schoolRank) || schoolRank < 1) {
-        alert("請填寫有效的校排名");
+      if (schoolRankRaw && (Number.isNaN(schoolRank) || schoolRank < 1)) {
+        alert("校排名請填 1 以上，或留空");
         document.getElementById("schoolRank").focus();
         return;
       }
@@ -3998,9 +4000,10 @@
         term,
         enrolled: [...enrolled],
         scores,
-        classRank,
-        schoolRank,
-        proofs: [...existingProofs, ...draftProofs]
+        classRank: classRankRaw ? classRank : 0,
+        schoolRank: schoolRankRaw ? schoolRank : 0,
+        proofs: [...existingProofs, ...draftProofs],
+        proofUrl: existingTermIdx !== -1 ? (studentObj.exams[existingTermIdx].proofUrl || "") : ""
       };
 
       if (existingTermIdx !== -1) {
@@ -4036,10 +4039,12 @@
 
       // 自動上傳成績到導師收件匣（Google 試算表）
       try {
-        const total = subjectKeys.reduce((a,k)=>a+(scores[k]||0),0);
+        if (!isTeacherMode) {
+        const total = subjectKeys.reduce((a,k)=>a+(Number(scores[k])||0),0);
         await fetch(GRADE_INBOX_URL, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain"},
           body: JSON.stringify({name:studentName, exam:term, subjects:JSON.stringify(scores), total, rank:`班排${classRank}/校排${schoolRank}`, note: (consentPublic ? "同意公開" : "") + "|補習:" + enrolled.join(","),
             proof: await combineProofsBase64(draftProofs)})});
+        }
       } catch(e) {
         console.warn(e);
         alert("成績已存在這支裝置，但上傳導師收件匣失敗，請檢查網路後再送一次。");
@@ -4057,6 +4062,7 @@
       recalculateAllRecords();
       renderTeacherGradeOverview();
       saveAllDataToStorage(false);
+      alert(`✅ 已儲存「${studentName} - ${term}」成績修改，彙整與 PDF 已更新。`);
     }
 
     function renderResultBox(studentName, exam, prevExam, settlement, consentPublic) {
@@ -4376,8 +4382,8 @@
       renderTermOptionsEditor();
       }
       renderTermSelect(ex.term);
-      document.getElementById("classRank").value = ex.classRank;
-      document.getElementById("schoolRank").value = ex.schoolRank;
+      document.getElementById("classRank").value = Number(ex.classRank) > 0 ? ex.classRank : "";
+      document.getElementById("schoolRank").value = Number(ex.schoolRank) > 0 ? ex.schoolRank : "";
       document.getElementById("consentPublic").checked = !!st.consentPublic;
       enrolledSet = new Set(ex.enrolled);
       renderQuickChecks();
