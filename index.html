@@ -1473,11 +1473,14 @@
       <div class="card">
         <h2>📝 給 Muse（僅導師模式）</h2>
         <p style="color:var(--muted);font-size:13px;line-height:1.7;">想改這個班級系統的任何地方，直接在這裡下指令，Muse 會自動讀取並修改，改好會在下方回覆說明。請寫清楚：哪個頁面、想改成什麼樣子。</p>
-        <p style="color:#b45309;font-size:13px;line-height:1.7;font-weight:700;">⚠️ 請不要填密碼、同步鑰匙或學生個資，指令內容會存在雲端資料中。</p>
+        <p style="color:#b45309;font-size:13px;line-height:1.7;font-weight:700;">⚠️ 請不要填密碼、同步鑰匙或學生個資，指令內容與附圖會存在雲端資料中；圖片也不要拍到密碼或學生個資。</p>
         <label>想改的頁面／功能</label>
         <select id="museReqPage" style="width:100%;margin:6px 0 10px;"><option value="首頁">首頁</option><option value="行程">行程</option><option value="值日生">值日生</option><option value="獎懲">獎懲</option><option value="名單">名單</option><option value="匯入">匯入</option><option value="成績">成績</option><option value="模考">模考</option><option value="遊戲">遊戲</option><option value="其他">其他</option></select>
         <label>修改內容（必填）</label>
         <textarea id="museReqContent" rows="5" placeholder="例：成績頁的獎學金彙整想改成預設展開；或：值日生頁新增一個工作「擦黑板」" style="width:100%;box-sizing:border-box;"></textarea>
+        <label style="display:block;margin-top:12px;">附圖片（可多張，拍照或從相簿選，例：圈出想改的地方）</label>
+        <input type="file" id="museReqImageInput" accept="image/*" multiple onchange="handleMuseReqImages(this.files)" style="margin:6px 0;" />
+        <div id="museReqImagePreview" style="display:flex;flex-wrap:wrap;gap:8px;margin:6px 0;"></div>
         <button type="button" class="btn-primary" id="museReqSubmitBtn" style="margin-top:10px;" onclick="submitMuseRequest()">📤 送出指令給 Muse</button>
         <div id="museReqResult" style="margin-top:8px;font-size:13.5px;font-weight:700;"></div>
       </div>
@@ -1846,9 +1849,54 @@
         return `<div style="padding:10px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;">
           <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;"><span style="color:var(--muted);font-size:12px;">${escHtml(t)}｜${escHtml(r.page||"其他")}</span><span style="color:${c};font-weight:800;">${escHtml(r.status||"待處理")}</span></div>
           <div style="white-space:pre-wrap;margin:6px 0;line-height:1.6;">${escHtml(r.content||"")}</div>
+          ${(Array.isArray(r.images)&&r.images.length)?`<div style="display:flex;flex-wrap:wrap;gap:8px;margin:6px 0;">${r.images.map((u,i)=>`<a href="${escHtml(u)}" target="_blank" rel="noopener"><img src="${escHtml(u)}" alt="附圖${i+1}" style="width:96px;height:96px;object-fit:cover;border-radius:8px;border:1px solid var(--border);" /></a>`).join("")}</div>`:""}
           ${r.reply?`<div style="background:#f0f9ff;border-radius:8px;padding:8px;white-space:pre-wrap;line-height:1.6;"><b>Muse 回覆：</b>${escHtml(r.reply)}</div>`:""}
         </div>`;
       }).join("");
+    }
+
+    let museReqDraftImages = []; // {name,dataUrl} 僅存在裝置記憶體，送出時上傳 repo 資料夾，不進 data.json
+    let museReqPendingId = null;
+    function renderMuseReqImagePreview(){
+      const box=document.getElementById("museReqImagePreview"); if(!box) return;
+      box.innerHTML=museReqDraftImages.map((im,i)=>`<div style="text-align:center;"><img src="${im.dataUrl}" alt="附圖${i+1}" style="width:96px;height:96px;object-fit:cover;border-radius:8px;border:1px solid var(--border);display:block;" /><button type="button" class="btn-ghost" style="margin-top:4px;padding:2px 10px;" onclick="removeMuseReqImage(${i})">移除</button></div>`).join("");
+    }
+    function removeMuseReqImage(i){ museReqDraftImages.splice(i,1); renderMuseReqImagePreview(); }
+    async function handleMuseReqImages(fileList){
+      const files=[...(fileList||[])].filter(f=>f.type.startsWith("image/"));
+      for(const f of files){
+        if(museReqDraftImages.length>=6){ alert("最多附 6 張圖片。"); break; }
+        try{
+          const dataUrl=await new Promise((resolve,reject)=>{ const r=new FileReader(); r.onload=()=>resolve(r.result); r.onerror=reject; r.readAsDataURL(f); });
+          const img=await new Promise((resolve,reject)=>{ const im=new Image(); im.onload=()=>resolve(im); im.onerror=reject; im.src=dataUrl; });
+          const scale=Math.min(1,1600/Math.max(img.naturalWidth||1,img.naturalHeight||1));
+          const canvas=document.createElement("canvas");
+          canvas.width=Math.max(1,Math.round((img.naturalWidth||1)*scale));
+          canvas.height=Math.max(1,Math.round((img.naturalHeight||1)*scale));
+          canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+          museReqDraftImages.push({name:f.name||"image.jpg",dataUrl:canvas.toDataURL("image/jpeg",0.82)});
+        }catch(e){ alert("有一張圖片讀取失敗，已略過。"); }
+      }
+      document.getElementById("museReqImageInput").value="";
+      renderMuseReqImagePreview();
+    }
+    async function uploadMuseReqImages(reqId){
+      const token=localStorage.getItem("ghSyncToken");
+      if(!token) throw new Error("尚未啟用雲端同步，請重新登入導師模式後再送出");
+      const urls=[];
+      for(let i=0;i<museReqDraftImages.length;i++){
+        const path=`muse-request-images/${reqId}-${i+1}.jpg`;
+        const api=`https://api.github.com/repos/${GH_REPO}/contents/${path}`;
+        let sha=null;
+        const cur=await fetch(api+`?t=${Date.now()}`,{headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+token},cache:"no-store"});
+        if(cur.ok) sha=(await cur.json()).sha;
+        const body={message:"老師指令附圖 "+reqId,content:museReqDraftImages[i].dataUrl.split(",")[1]||""};
+        if(sha) body.sha=sha;
+        const res=await fetch(api,{method:"PUT",headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(body)});
+        if(!res.ok) throw new Error("圖片上傳失敗（代碼 "+res.status+"）");
+        urls.push(`https://raw.githubusercontent.com/${GH_REPO}/main/${path}`);
+      }
+      return urls;
     }
     async function submitMuseRequest(){
       if(!isTeacherMode){ alert("僅導師模式可送出指令。"); return; }
@@ -1857,17 +1905,29 @@
       const resultEl=document.getElementById("museReqResult");
       const btn=document.getElementById("museReqSubmitBtn");
       const content=(contentEl.value||"").trim();
-      if(!content){ resultEl.style.color="#dc2626"; resultEl.textContent="⚠️ 請先填寫修改內容。"; contentEl.focus(); return; }
-      const req={id:"req-"+Date.now()+"-"+Math.random().toString(36).slice(2,8),createdAt:new Date().toISOString(),page:pageEl.value||"其他",content,status:"待處理",reply:""};
+      if(!content && !museReqDraftImages.length){ resultEl.style.color="#dc2626"; resultEl.textContent="⚠️ 請填寫修改內容，或至少附一張圖片。"; contentEl.focus(); return; }
+      btn.disabled=true; resultEl.style.color="var(--muted)";
+      if(!museReqPendingId) museReqPendingId="req-"+Date.now()+"-"+Math.random().toString(36).slice(2,8);
+      let imageUrls=[];
+      try{
+        if(museReqDraftImages.length){ resultEl.textContent="圖片上傳中…"; imageUrls=await uploadMuseReqImages(museReqPendingId); }
+      }catch(e){
+        btn.disabled=false; resultEl.style.color="#dc2626";
+        resultEl.textContent="⚠️ "+e.message+"。指令尚未送出，內容與圖片都還保留著，請確認網路後再按一次送出。";
+        return;
+      }
+      const req={id:museReqPendingId,createdAt:new Date().toISOString(),page:pageEl.value||"其他",content:content||"（見附圖）",images:imageUrls,status:"待處理",reply:""};
       museRequests.push(req);
       renderMuseRequests();
-      btn.disabled=true; resultEl.style.color="var(--muted)"; resultEl.textContent="送出中，同步雲端…";
+      resultEl.textContent="送出中，同步雲端…";
       const synced=await saveAllDataToStorage(false);
       btn.disabled=false;
       if(synced){
-        contentEl.value=""; dirtyFieldIds.delete("museReqContent"); dirtyFieldIds.delete("museReqPage");
+        contentEl.value=""; museReqDraftImages=[]; museReqPendingId=null; renderMuseReqImagePreview();
+        dirtyFieldIds.delete("museReqContent"); dirtyFieldIds.delete("museReqPage");
         resultEl.style.color="#16a34a"; resultEl.textContent="✅ 已送出並同步雲端，Muse 會自動處理，進度看下方指令紀錄。";
       }else{
+        museReqPendingId=null;
         resultEl.style.color="#dc2626"; resultEl.textContent="⚠️ 指令已存在這支裝置，但雲端同步失敗，Muse 還讀不到。請確認網路後點上方「立即同步」，不要重複送出。";
       }
       renderMuseRequests();
