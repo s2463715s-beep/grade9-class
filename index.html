@@ -5,24 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>文鼎國三班級系統 v12.2</title>
   <style>
+    /* 國三紫色主題：與其他年級區分（2026-12-24 老師指令） */
     :root {
-      --primary: #2563eb;
-      --primary-dark: #1d4ed8;
-      --primary-soft: #eff6ff;
-      --accent: #0f766e;
-      --accent-soft: #f0fdfa;
+      --primary: #7c3aed;
+      --primary-dark: #6d28d9;
+      --primary-soft: #f5f3ff;
+      --accent: #9333ea;
+      --accent-soft: #faf5ff;
       --warn: #b45309;
       --warn-soft: #fffbeb;
       --danger: #be123c;
       --danger-soft: #fff1f2;
-      --bg: #f8fafc;
+      --bg: #faf8ff;
       --card: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
-      --border: #e2e8f0;
+      --border: #e6ddf7;
       --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
       --radius: 16px;
     }
+
+    /* 年級主題色強化 */
+    header { border-bottom: 3px solid var(--primary) !important; }
+    .brand-title { color: var(--primary-dark); }
+    .section-title { color: var(--primary-dark); }
 
     * {
       box-sizing: border-box;
@@ -132,7 +138,7 @@
     }
 
     .hero {
-      background: linear-gradient(135deg, #1e40af, #2563eb 60%, #0ea5e9);
+      background: linear-gradient(135deg, #4c1d95, #7c3aed 60%, #a855f7);
       color: #fff;
       border: none;
     }
@@ -288,8 +294,8 @@
 
     .privacy-note {
       background: var(--primary-soft);
-      border: 1px solid #bfdbfe;
-      color: #1e40af;
+      border: 1px solid #ddd6fe;
+      color: #4c1d95;
       border-radius: 12px;
       padding: 10px 12px;
       font-size: 12.5px;
@@ -402,7 +408,7 @@
 
     .subject-card.enrolled {
       background: #f0f9ff;
-      border-color: #93c5fd;
+      border-color: #c4b5fd;
     }
 
     .subject-head {
@@ -460,7 +466,7 @@
 
     .quota-bar-fill {
       height: 100%;
-      background: linear-gradient(90deg, #0f766e, #2563eb);
+      background: linear-gradient(90deg, #9333ea, #7c3aed);
       width: 0%;
       transition: width 0.25s ease;
     }
@@ -470,7 +476,7 @@
     }
 
     .proof-dropzone {
-      border: 1.5px dashed #93c5fd;
+      border: 1.5px dashed #c4b5fd;
       background: #f8fafc;
       border-radius: 12px;
       padding: 12px;
@@ -675,8 +681,8 @@
       white-space: nowrap;
     }
     table.hist-table th {
-      background: #eff6ff;
-      color: #1e3a8a;
+      background: #f5f3ff;
+      color: #4c1d95;
       font-weight: 700;
     }
     .delta-pos { color: #0f766e; font-weight: 700; }
@@ -688,9 +694,9 @@
       gap: 4px;
       padding: 3px 8px;
       border-radius: 999px;
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      color: #1d4ed8;
+      background: #f5f3ff;
+      border: 1px solid #ddd6fe;
+      color: #6d28d9;
       font-size: 11px;
       font-weight: 600;
       cursor: pointer;
@@ -782,7 +788,7 @@
     }
   </style>
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#2563eb" />
+  <meta name="theme-color" content="#7c3aed" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="國三班" />
@@ -1505,7 +1511,7 @@
           <span>⏱️ <span id="gameTime">60</span>秒</span>
         </div>
         <div style="height:10px;background:#e5e7eb;border-radius:99px;overflow:hidden;"><div id="gameTimeBar" style="height:100%;width:100%;background:#22c55e;transition:width 1s linear;"></div></div>
-        <div id="heroBox" style="background:#eef2ff;border-radius:12px;padding:10px;margin:8px 0;font-size:13px;">
+        <div id="heroBox" style="background:#ede9fe;border-radius:12px;padding:10px;margin:8px 0;font-size:13px;">
           <div style="display:flex;justify-content:space-between;font-weight:700;">
             <span>🧙 英雄 Lv.<span id="heroLevel">1</span></span>
             <span>🪙 <span id="heroCoins">0</span> 金幣</span>
@@ -1842,7 +1848,7 @@
     function renderMuseRequests(){
       const box=document.getElementById("museReqList"); if(!box) return;
       if(!museRequests.length){ box.innerHTML='<p style="color:var(--muted);">尚無指令。在上方填寫後送出，Muse 會自動處理並在此回覆。</p>'; return; }
-      const colors={"待處理":"#d97706","處理中":"#2563eb","已完成":"#16a34a","需確認":"#dc2626"};
+      const colors={"待處理":"#d97706","處理中":"#7c3aed","已完成":"#16a34a","需確認":"#dc2626"};
       box.innerHTML=museRequests.slice().reverse().map(r=>{
         const t=r.createdAt?new Date(r.createdAt).toLocaleString("zh-TW"):"";
         const c=colors[r.status]||"#6b7280";
@@ -2710,7 +2716,7 @@
         pagesHtml+=`<div style="font-family:'Microsoft JhengHei',sans-serif;padding:24px;background:#fff;width:1100px;">
         <h2 style="text-align:center;">文鼎國三班 模擬考成績與獎學金彙整</h2>
         <p>${escHtml(rangeText)}｜★黃底＝有補習科目（才算獎扣）｜與上一次比較進退步，退步對稱扣款、欠扣累積、最新一次結算｜匯出日期：${new Date().toLocaleDateString("zh-TW")}｜第 ${start+1}–${Math.min(start+perPage,rowHtml.length)} 人（共 ${rowHtml.length} 人）</p>
-        <table style="width:100%;border-collapse:collapse;font-size:13px;"><style>th,td{border:1px solid #999;padding:6px;text-align:center;}th{background:#eef2ff;}</style>
+        <table style="width:100%;border-collapse:collapse;font-size:13px;"><style>th,td{border:1px solid #999;padding:6px;text-align:center;}th{background:#ede9fe;}</style>
         <tr><th>#</th><th>姓名</th>${head}<th>班排</th><th>校排</th><th>獎金計算明細（單科／進退步／排名）</th><th>實際可領</th></tr>${rowHtml.slice(start,start+perPage).join("")}</table>
         ${isLast?`<div style="text-align:right;font-size:16px;font-weight:700;margin-top:12px;">全班應發總額（最終實領加總）：$${grand}</div>`:""}</div>`;
       }
@@ -2888,11 +2894,11 @@
               r.classRank?`班排第 ${r.classRank} 名${r.classRankBonus?`：+$${r.classRankBonus}`:"（無排名獎）"}`:"班排 -",
               r.schoolRank?`校排第 ${r.schoolRank} 名${r.schoolRankBonus?`：+$${r.schoolRankBonus}`:"（無排名獎）"}`:"校排 -"
             ]).concat([`當次小計 $${r.subtotal}${r.prevCarry?`－上次欠扣 $${-r.prevCarry}`:""}＝<b>實領 $${r.pay}</b>${r.carry?`（欠扣 $${-r.carry} 累積下次）`:""}`,
-              `<span style="color:#0369a1;">歷次領獎：${mockSettlementHistory(r.studentName).filter(h=>h.hasRecord).map(h=>`${escHtml(h.examName)} 小計$${h.subtotal} 實領$${h.pay}${h.carry?`（欠扣$${-h.carry}累積下次）`:""}`).join("｜")}</span>`
+              `<span style="color:#7c3aed;">歷次領獎：${mockSettlementHistory(r.studentName).filter(h=>h.hasRecord).map(h=>`${escHtml(h.examName)} 小計$${h.subtotal} 實領$${h.pay}${h.carry?`（欠扣$${-h.carry}累積下次）`:""}`).join("｜")}</span>`
             ]).join("<br/>")}${(()=>{const _rec=mockRecord(r.studentName,ex.id);return _rec&&_rec.proofUrl?`<br/><a href="${_rec.proofUrl}" target="_blank">📷 查看</a>`:"";})()}<br/><button type="button" class="btn-ghost" style="margin-top:6px;" onclick="editMockStudent('${ex.id}','${escHtml(r.studentName).replace(/'/g,"\\'")}')">✏️ 修改這位學生的等級／排名</button> <button type="button" class="btn-ghost" style="margin-top:6px;color:#dc2626;" onclick="deleteMockRecord('${ex.id}','${escHtml(r.studentName).replace(/'/g,"\\'")}')">🗑 刪除這位學生的這次模考紀錄</button></div>
           </details>`).join(""):'<p style="color:var(--muted);font-size:13px;">尚未填等級。</p>';
         return `<details data-mock-exam="${ex.id}"${openExams.has(ex.id)?" open":""} style="border:1px solid #bbf7d0;border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#f0fdf4;">
-          <summary style="cursor:pointer;list-style:none;"><strong>🎯 ${escHtml(ex.name)} 獎學金彙整</strong> <span style="font-size:12px;color:#0369a1;">▶ 點開看 ${rows.length} 人明細（全班實領 $${grand}）</span></summary>
+          <summary style="cursor:pointer;list-style:none;"><strong>🎯 ${escHtml(ex.name)} 獎學金彙整</strong> <span style="font-size:12px;color:#7c3aed;">▶ 點開看 ${rows.length} 人明細（全班實領 $${grand}）</span></summary>
           <div style="margin-top:8px;">${detail}</div>
         </details>`;
       }).join("");
@@ -4354,7 +4360,7 @@
         pagesHtml += `<div style="font-family:'Microsoft JhengHei',sans-serif;padding:24px;background:#fff;width:1100px;">
         <h2 style="text-align:center;">文鼎國三班 ${onlyName?onlyName+" 歷年成績與獎學金":"成績單與獎學金彙整"}</h2>
         <p>${rangeStart}～${rangeEnd}｜★黃底＝有補習科目｜匯出日期：${new Date().toLocaleDateString("zh-TW")}${rowHtml.length ? `｜第 ${chunkStart + 1}–${Math.min(chunkStart + perPage, rowHtml.length)} 筆（共 ${rowHtml.length} 筆）` : ""}</p>
-        <table style="width:100%;border-collapse:collapse;font-size:13px;"><style>th,td{border:1px solid #999;padding:6px;text-align:center;}th{background:#eef2ff;}</style>
+        <table style="width:100%;border-collapse:collapse;font-size:13px;"><style>th,td{border:1px solid #999;padding:6px;text-align:center;}th{background:#ede9fe;}</style>
         <tr><th>#</th><th>姓名</th>${head}<th>總分</th><th>班排</th><th>校排</th><th>獎金計算明細</th><th>獎金</th><th>扣款</th><th>實際可領</th></tr>${body}</table>
         ${isLast ? `<div style="text-align:right;font-size:16px;font-weight:700;margin-top:12px;">${onlyName ? "歷次實領累計" : "全班應發總額"}：$${grand}</div>` : ""}</div>`;
       }
@@ -4403,9 +4409,9 @@
         grand += lastHist.net;
       }
       rows.sort((a,b) => b.net - a.net);
-      el.innerHTML = `<details${openAttr("scholarship")}><summary style="cursor:pointer;list-style:none;"><strong>💰 獎學金彙整（最新一次段考）</strong> <span style="font-size:12px;color:#0369a1;">▶ 點開看 ${rows.length} 人明細（全班應發 $${grand}）</span></summary><div style="margin-top:6px;"><span style="font-size:12px;color:#b45309;">龍虎榜依目前已匯入成績暫算，全班到齊後定案</span> <button type="button" class="btn-pdf" onclick="exportScholarshipPDF()">📄 匯出成績＋獎學金 PDF</button>
+      el.innerHTML = `<details${openAttr("scholarship")}><summary style="cursor:pointer;list-style:none;"><strong>💰 獎學金彙整（最新一次段考）</strong> <span style="font-size:12px;color:#7c3aed;">▶ 點開看 ${rows.length} 人明細（全班應發 $${grand}）</span></summary><div style="margin-top:6px;"><span style="font-size:12px;color:#b45309;">龍虎榜依目前已匯入成績暫算，全班到齊後定案</span> <button type="button" class="btn-pdf" onclick="exportScholarshipPDF()">📄 匯出成績＋獎學金 PDF</button>
         <div style="font-size:13px;margin-top:6px;">` +
-        (rows.length ? rows.map(r => `<details${openAttr("scholarship:"+r.name)} style="padding:5px 0;border-bottom:1px solid #dcfce7;"><summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;"><span>${r.name}（${r.term}）</span><span>獎金 $${r.reward}${r.deduction ? `－扣 $${r.deduction}` : ""}${r.prevCarry ? `－上次欠扣 $${-r.prevCarry}` : ""}＝實領 <b>$${r.net}</b>${r.carry ? `（欠扣 $${-r.carry} 累積下次）` : ""}</span></summary><div style="font-size:12px;color:#555;">${r.details.length ? "核對明細：" + r.details.join("；") : "核對明細：無獎項"}</div><div style="font-size:12px;color:#0369a1;">歷次領獎：${r.history.map(h=>`${h.term.split(" ").pop()} 實領$${h.net}${h.carry?`（欠扣$${-h.carry}累積下次）`:""}`).join("｜")}（累計實領 $${r.history.reduce((a,h)=>a+h.net,0)}）</div></details>`).join("")
+        (rows.length ? rows.map(r => `<details${openAttr("scholarship:"+r.name)} style="padding:5px 0;border-bottom:1px solid #dcfce7;"><summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;"><span>${r.name}（${r.term}）</span><span>獎金 $${r.reward}${r.deduction ? `－扣 $${r.deduction}` : ""}${r.prevCarry ? `－上次欠扣 $${-r.prevCarry}` : ""}＝實領 <b>$${r.net}</b>${r.carry ? `（欠扣 $${-r.carry} 累積下次）` : ""}</span></summary><div style="font-size:12px;color:#555;">${r.details.length ? "核對明細：" + r.details.join("；") : "核對明細：無獎項"}</div><div style="font-size:12px;color:#7c3aed;">歷次領獎：${r.history.map(h=>`${h.term.split(" ").pop()} 實領$${h.net}${h.carry?`（欠扣$${-h.carry}累積下次）`:""}`).join("｜")}（累計實領 $${r.history.reduce((a,h)=>a+h.net,0)}）</div></details>`).join("")
         : "尚無成績資料") +
         `</div><div style="text-align:right;font-weight:700;margin-top:8px;">全班應發總額：$${grand}</div></div></details>`;
     }
@@ -4620,7 +4626,7 @@
         ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
         // 頁首標題區
-        ctx.fillStyle = "#1e3a8a";
+        ctx.fillStyle = "#4c1d95";
         ctx.fillRect(marginX, 24, contentWidth, 4);
 
         ctx.fillStyle = "#0f172a";
@@ -4668,7 +4674,7 @@
         let cx = marginX;
         for (let col = 0; col < headers.length; col++) {
           const w = finalWidths[col];
-          ctx.fillStyle = "#1e3a8a";
+          ctx.fillStyle = "#4c1d95";
           ctx.fillRect(cx, tableTopY, w, rowHeight);
           ctx.strokeStyle = "#64748b";
           ctx.lineWidth = 1;
@@ -4691,7 +4697,7 @@
           for (let col = 0; col < headers.length; col++) {
             const w = finalWidths[col];
             const isZebra = r % 2 === 1;
-            ctx.fillStyle = col === 1 ? (isZebra ? "#eff6ff" : "#f8fafc") : (isZebra ? "#f8fafc" : "#ffffff");
+            ctx.fillStyle = col === 1 ? (isZebra ? "#f5f3ff" : "#f8fafc") : (isZebra ? "#f8fafc" : "#ffffff");
             ctx.fillRect(rx, ry, w, rowHeight);
             ctx.strokeStyle = "#cbd5e1";
             ctx.lineWidth = 1;
@@ -4916,7 +4922,7 @@
           return `<tr><td>${i+1}</td><td>${stu.studentName}</td>${cells}${ranks}</tr>`;
         }).join("");
         pagesHtml+=`<div style="page-break-after:always;padding:24px;"><h2 style="text-align:center;">文鼎國三班 全班成績單（${label}） 第${chunkStart+1}–${Math.min(chunkStart+25,studentGradeStore.length)}人（共${studentGradeStore.length}人）</h2>
-        <table style="width:100%;border-collapse:collapse;font-size:12px;"><style>th,td{border:1px solid #999;padding:4px;text-align:center;}th{background:#eef2ff;}</style>
+        <table style="width:100%;border-collapse:collapse;font-size:12px;"><style>th,td{border:1px solid #999;padding:4px;text-align:center;}th{background:#ede9fe;}</style>
         <tr><th rowspan="2">#</th><th rowspan="2">姓名</th>${head}<th colspan="3">班排</th><th colspan="3">校排</th></tr><tr>${sub}<th>1</th><th>2</th><th>3</th><th>1</th><th>2</th><th>3</th></tr>${body}</table></div>`;
        }
       }
