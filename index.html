@@ -1468,6 +1468,25 @@
       </div>
     </section>
 
+
+    <section id="tab-muse" class="tab-panel">
+      <div class="card">
+        <h2>📝 給 Muse（僅導師模式）</h2>
+        <p style="color:var(--muted);font-size:13px;line-height:1.7;">想改這個班級系統的任何地方，直接在這裡下指令，Muse 會自動讀取並修改，改好會在下方回覆說明。請寫清楚：哪個頁面、想改成什麼樣子。</p>
+        <p style="color:#b45309;font-size:13px;line-height:1.7;font-weight:700;">⚠️ 請不要填密碼、同步鑰匙或學生個資，指令內容會存在雲端資料中。</p>
+        <label>想改的頁面／功能</label>
+        <select id="museReqPage" style="width:100%;margin:6px 0 10px;"><option value="首頁">首頁</option><option value="行程">行程</option><option value="值日生">值日生</option><option value="獎懲">獎懲</option><option value="名單">名單</option><option value="匯入">匯入</option><option value="成績">成績</option><option value="模考">模考</option><option value="遊戲">遊戲</option><option value="其他">其他</option></select>
+        <label>修改內容（必填）</label>
+        <textarea id="museReqContent" rows="5" placeholder="例：成績頁的獎學金彙整想改成預設展開；或：值日生頁新增一個工作「擦黑板」" style="width:100%;box-sizing:border-box;"></textarea>
+        <button type="button" class="btn-primary" id="museReqSubmitBtn" style="margin-top:10px;" onclick="submitMuseRequest()">📤 送出指令給 Muse</button>
+        <div id="museReqResult" style="margin-top:8px;font-size:13.5px;font-weight:700;"></div>
+      </div>
+      <div class="card">
+        <div class="section-title">📋 指令紀錄與 Muse 回覆</div>
+        <div id="museReqList" style="font-size:13.5px;">載入中…</div>
+      </div>
+    </section>
+
     <section id="tab-game" class="tab-panel">
       <div class="card">
         <div class="section-title">🎮 遊戲中心</div>
@@ -1558,6 +1577,9 @@
     <button type="button" class="nav-btn" id="importNavBtn" data-tab="import" onclick="switchTab('import')" style="display:none;">
       <span class="ico">📥</span>匯入
     </button>
+    <button type="button" class="nav-btn" id="museNavBtn" data-tab="muse" onclick="switchTab('muse')" style="display:none;">
+      <span class="ico">📝</span>給 Muse
+    </button>
     <button type="button" class="nav-btn" id="mockNavBtn" data-tab="mock" onclick="switchTab('mock')">
       <span class="ico">🎯</span>模考
     </button>
@@ -1635,6 +1657,10 @@
       const importNav = document.getElementById("importNavBtn");
       if (importNav) importNav.style.display = isTeacherMode ? "" : "none";
       if (!isTeacherMode && document.getElementById("tab-import").classList.contains("active")) switchTab("home");
+      const museNav = document.getElementById("museNavBtn");
+      if (museNav) museNav.style.display = isTeacherMode ? "" : "none";
+      if (!isTeacherMode && document.getElementById("tab-muse").classList.contains("active")) switchTab("home");
+      if (isTeacherMode) renderMuseRequests();
       const mockTeacherWrap = document.getElementById("mockTeacherWrap");
       if (mockTeacherWrap) mockTeacherWrap.style.display = isTeacherMode ? "" : "none";
       renderStudentMockForm();
@@ -1759,6 +1785,7 @@
 
     let storageQuotaMB = 200;
     let studentRoster = [];
+    let museRequests = []; // 老師給 Muse 的修改指令（各班獨立，隨 data.json 同步）
     // 模擬考（與段考分開）：exams 依先後順序，records 為每位學生每次模擬考各科等級
     let mockExamStore = { exams: [], records: [] };
     let editingRosterId = null;
@@ -1801,6 +1828,50 @@
     function restoreDirtyFields(snap){
       Object.entries(snap).forEach(([id,v])=>{ const el=document.getElementById(id); if(el){ if(el.type==="checkbox"||el.type==="radio") el.checked=v.checked; else el.value=v.value; } });
     }
+
+    // ===== 老師指令頁：給 Muse 的修改需求 =====
+    function mergeMuseRequests(local, cloud){
+      const byId=new Map();
+      (Array.isArray(local)?local:[]).forEach(r=>{ if(r&&r.id) byId.set(r.id,r); });
+      (Array.isArray(cloud)?cloud:[]).forEach(r=>{ if(r&&r.id) byId.set(r.id,r); }); // 雲端狀態/回覆優先，本機未同步的新指令保留
+      return [...byId.values()].sort((a,b)=>String(a.createdAt||"").localeCompare(String(b.createdAt||"")));
+    }
+    function renderMuseRequests(){
+      const box=document.getElementById("museReqList"); if(!box) return;
+      if(!museRequests.length){ box.innerHTML='<p style="color:var(--muted);">尚無指令。在上方填寫後送出，Muse 會自動處理並在此回覆。</p>'; return; }
+      const colors={"待處理":"#d97706","處理中":"#2563eb","已完成":"#16a34a","需確認":"#dc2626"};
+      box.innerHTML=museRequests.slice().reverse().map(r=>{
+        const t=r.createdAt?new Date(r.createdAt).toLocaleString("zh-TW"):"";
+        const c=colors[r.status]||"#6b7280";
+        return `<div style="padding:10px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;">
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;"><span style="color:var(--muted);font-size:12px;">${escHtml(t)}｜${escHtml(r.page||"其他")}</span><span style="color:${c};font-weight:800;">${escHtml(r.status||"待處理")}</span></div>
+          <div style="white-space:pre-wrap;margin:6px 0;line-height:1.6;">${escHtml(r.content||"")}</div>
+          ${r.reply?`<div style="background:#f0f9ff;border-radius:8px;padding:8px;white-space:pre-wrap;line-height:1.6;"><b>Muse 回覆：</b>${escHtml(r.reply)}</div>`:""}
+        </div>`;
+      }).join("");
+    }
+    async function submitMuseRequest(){
+      if(!isTeacherMode){ alert("僅導師模式可送出指令。"); return; }
+      const pageEl=document.getElementById("museReqPage");
+      const contentEl=document.getElementById("museReqContent");
+      const resultEl=document.getElementById("museReqResult");
+      const btn=document.getElementById("museReqSubmitBtn");
+      const content=(contentEl.value||"").trim();
+      if(!content){ resultEl.style.color="#dc2626"; resultEl.textContent="⚠️ 請先填寫修改內容。"; contentEl.focus(); return; }
+      const req={id:"req-"+Date.now()+"-"+Math.random().toString(36).slice(2,8),createdAt:new Date().toISOString(),page:pageEl.value||"其他",content,status:"待處理",reply:""};
+      museRequests.push(req);
+      renderMuseRequests();
+      btn.disabled=true; resultEl.style.color="var(--muted)"; resultEl.textContent="送出中，同步雲端…";
+      const synced=await saveAllDataToStorage(false);
+      btn.disabled=false;
+      if(synced){
+        contentEl.value=""; dirtyFieldIds.delete("museReqContent"); dirtyFieldIds.delete("museReqPage");
+        resultEl.style.color="#16a34a"; resultEl.textContent="✅ 已送出並同步雲端，Muse 會自動處理，進度看下方指令紀錄。";
+      }else{
+        resultEl.style.color="#dc2626"; resultEl.textContent="⚠️ 指令已存在這支裝置，但雲端同步失敗，Muse 還讀不到。請確認網路後點上方「立即同步」，不要重複送出。";
+      }
+      renderMuseRequests();
+    }
     async function loadFromGitHub() {
       try {
         const tk = localStorage.getItem("ghSyncToken");
@@ -1830,10 +1901,12 @@
           if (data.dinnerData) dinnerData = data.dinnerData;
           if (data.mockExamStore && Array.isArray(data.mockExamStore.exams) && Array.isArray(data.mockExamStore.records)) mockExamStore = data.mockExamStore;
           if (Array.isArray(data.confirmedDutyInbox)) confirmedDutyInbox = [...new Set([...confirmedDutyInbox, ...data.confirmedDutyInbox])];
+        if (Array.isArray(data.museRequests)) museRequests = mergeMuseRequests(museRequests, data.museRequests);
+          if (Array.isArray(data.museRequests)) museRequests = mergeMuseRequests(museRequests, data.museRequests);
           const dirtySnap=snapshotDirtyFields();
           const __scrollY=window.scrollY;
           renderHomeConfig(); renderScheduleList(); renderDutyList(); renderClassRules(); renderStudentRoster(); renderScholarshipPolicy(); renderMockAll(); recalculateAllRecords(); renderTeacherGradeOverview();
-          restoreDirtyFields(dirtySnap);
+          renderMuseRequests(); restoreDirtyFields(dirtySnap);
           if(Math.abs(window.scrollY-__scrollY)>2) window.scrollTo(0,__scrollY);
           const el=document.getElementById("saveStatusSub"); if(el) el.textContent="已從 GitHub 同步";
         }
@@ -1850,7 +1923,11 @@
           try {
             // 寫入前先確認雲端版本，避免用舊 sha/舊資料整份覆蓋別台裝置的新修改
             const cur = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/data.json?t=${Date.now()}`, {headers:{Accept:"application/vnd.github+json", Authorization:"Bearer "+token}, cache:"no-store"});
-            if (cur.ok) ghDataSha = (await cur.json()).sha;
+            if (cur.ok) { const curData = await cur.json(); ghDataSha = curData.sha;
+              try { const cloud = JSON.parse(decodeURIComponent(escape(atob(String(curData.content||"").replace(/\n/g, "")))));
+                if (Array.isArray(cloud.museRequests)) { museRequests = mergeMuseRequests(museRequests, cloud.museRequests); payload.museRequests = museRequests; }
+              } catch(e) { console.warn("合併老師指令失敗", e); }
+            }
             const body = {message:"班級資料同步", content:btoa(unescape(encodeURIComponent(JSON.stringify(payload))))};
             if (ghDataSha) body.sha = ghDataSha;
             const res = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/data.json`, {
@@ -2040,12 +2117,14 @@
         mockExamStore,
         dinnerData,
         confirmedDutyInbox: getSeenDuty(),
+        museRequests,
         storageQuotaMB
       };
+      let syncPromise = Promise.resolve(false);
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
         localSavedAtTs = payload.savedAtTs;
-        const syncPromise = saveToGitHub(payload);
+        syncPromise = saveToGitHub(payload);
         document.getElementById("saveStatusSub").textContent = `已存檔（${payload.savedAt.slice(-8)}）`;
         if (showToast) {
           alert(localStorage.getItem("ghSyncToken") ? `已存檔並同步到 GitHub！\n存檔時間：${payload.savedAt}` : `已存檔（尚未設定 GitHub 同步，請點「設定 GitHub 同步」）\n存檔時間：${payload.savedAt}`);
@@ -5053,6 +5132,7 @@ document.getElementById("gameLives").textContent="❤️".repeat(Math.max(gameLi
     renderStorageQuotaIndicator();
     recalculateAllRecords();
     renderTeacherGradeOverview();
+    renderMuseRequests();
   </script>
   <script>
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").then(r=>r.update());
